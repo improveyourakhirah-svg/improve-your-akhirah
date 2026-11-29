@@ -21,11 +21,12 @@ import {
 import { prefsScript } from "@/lib/reader-prefs-script";
 
 /**
- * Only a few short, often-read surahs are prerendered: Al-Fatiha, Ya-Sin, Ar-Rahman, Al-Waqi'ah, Al-Mulk.
- * Prerendering all 114 in 3 languages added about 340 MB to the build (each page's text is stored twice,
- * HTML + RSC payload). The rest render on their first visit and are then served from the cache.
+ * Only the most-read surahs are prerendered: Al-Fatiha, Al-Baqarah (the longest, so the slowest first render),
+ * Al-Kahf (Fridays), Ya-Sin, Ar-Rahman, Al-Waqi'ah and Al-Mulk. Prerendering all 114 in 3 languages added
+ * about 340 MB to the build (each page's text is stored twice, HTML + RSC payload). The rest render on their
+ * first visit and are then served from the cache.
  */
-const PRERENDERED_SURAHS = [1, 36, 55, 56, 67];
+const PRERENDERED_SURAHS = [1, 2, 18, 36, 55, 56, 67];
 
 export async function generateStaticParams() {
   return PRERENDERED_SURAHS.map((n) => ({ surah: String(n) }));
