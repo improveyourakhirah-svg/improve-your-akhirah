@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
-import { ArrowIcon, CopyIcon, ShareIcon } from "@/components/icons";
+import { ArrowIcon, BookmarkIcon, CopyIcon, ShareIcon } from "@/components/icons";
 import { InlineScript } from "@/components/inline-script";
+import { ReadingSync } from "@/components/library/reading-sync";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { fill, formatNumber } from "@/lib/format";
@@ -162,6 +163,14 @@ export async function ChapterReader({
         }}
       />
 
+      <ReadingSync
+        kind="hadith"
+        refPrefix={`${book}:${section.id}:`}
+        idPrefix="h-"
+        locale={locale}
+        labels={{ saved: dict.library.saved, removed: dict.library.removed, syncError: dict.library.syncError, limit: dict.library.limit }}
+      />
+
       <div
         id="reader"
         data-tr-ur={String(locale === "ur")}
@@ -187,7 +196,7 @@ export async function ChapterReader({
 
         <ol>
           {items.map((item, i) => (
-            <HadithItem key={`${item.n}-${i}`} item={item} locale={locale} labels={h} />
+            <HadithItem key={`${item.n}-${i}`} item={item} locale={locale} labels={h} bookmarkLabel={dict.library.bookmarkHadith} />
           ))}
         </ol>
 
@@ -228,7 +237,17 @@ export async function ChapterReader({
 
 type HadithLabels = Awaited<ReturnType<typeof getDictionary>>["hadith"];
 
-function HadithItem({ item, locale, labels: h }: { item: Hadith; locale: string; labels: HadithLabels }) {
+function HadithItem({
+  item,
+  locale,
+  labels: h,
+  bookmarkLabel,
+}: {
+  item: Hadith;
+  locale: string;
+  labels: HadithLabels;
+  bookmarkLabel: string;
+}) {
   const n = formatNumber(locale, item.n);
   return (
     <li id={`h-${item.n}`} className="verse">
@@ -240,6 +259,16 @@ function HadithItem({ item, locale, labels: h }: { item: Hadith; locale: string;
           <span className="truncate text-xs text-muted">{fill(h.arabicNumber, { n: formatNumber(locale, item.an) })}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            data-bookmark={item.n}
+            aria-pressed="false"
+            aria-label={fill(bookmarkLabel, { n })}
+            title={fill(bookmarkLabel, { n })}
+            className="verse-play"
+          >
+            <BookmarkIcon className="size-4" />
+          </button>
           <button
             type="button"
             data-copy-hadith={item.n}

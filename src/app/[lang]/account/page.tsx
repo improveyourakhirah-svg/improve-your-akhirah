@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AccountView } from "@/components/auth/account-view";
 import { AuthShell, FormSkeleton } from "@/components/auth/auth-shell";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
+import { placeNames } from "@/lib/place-names";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary();
@@ -16,7 +17,7 @@ export default async function Page() {
     <AuthShell title={dict.auth.accountTitle}>
       {/* Signed-in state is only known in the browser. */}
       <Suspense fallback={<FormSkeleton />}>
-        <AccountView locale={locale} labels={dict.auth} />
+        <AccountView locale={locale} labels={dict.auth} names={placeNames(locale)} library={dict.library} />
       </Suspense>
     </AuthShell>
   );

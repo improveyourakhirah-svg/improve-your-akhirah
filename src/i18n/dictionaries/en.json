@@ -440,7 +440,7 @@
     "changePassword": "Change password",
     "logout": "Log out",
     "comingTitle": "Coming soon to your account",
-    "comingText": "Bookmarks, notes, reading progress and a Khatam tracker, synced across your devices.",
+    "comingText": "Notes on verses and hadith, and a Khatam tracker, synced across your devices.",
     "privacy": "We use your email only to sign you in and to send account emails. We never share it.",
     "loading": "Loading…",
     "errors": {
@@ -453,5 +453,25 @@
       "generic": "Something went wrong. Check your connection and try again.",
       "unavailable": "Accounts are not available right now. Please try again later."
     }
+  },
+  "library": {
+    "bookmarks": "Bookmarks",
+    "noBookmarks": "Nothing saved yet. Tap the bookmark next to any verse or hadith to keep it here.",
+    "continueReading": "Continue reading",
+    "noProgress": "When you read the Quran or Hadith, the place you reached will show here.",
+    "quran": "Quran",
+    "hadith": "Hadith",
+    "quranPlace": "{surah}, verse {verse}",
+    "hadithPlace": "{book}, hadith {n}",
+    "bookmarkVerse": "Bookmark verse {n}",
+    "bookmarkHadith": "Bookmark hadith {n}",
+    "saved": "Bookmarked",
+    "removed": "Bookmark removed",
+    "remove": "Remove",
+    "removeBookmark": "Remove bookmark: {place}",
+    "syncError": "Couldn't save. Check your connection and try again.",
+    "limit": "You have reached the bookmark limit. Remove some to add more.",
+    "loading": "Loading…",
+    "showAll": "Show all {n}"
   }
 }

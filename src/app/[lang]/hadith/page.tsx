@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon, ScrollIcon } from "@/components/icons";
 import { PageHero } from "@/components/page-hero";
+import { ContinueBanner } from "@/components/library/library-panels";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
+import { placeNames } from "@/lib/place-names";
 import { fill, formatNumber } from "@/lib/format";
 import { bookName, compilerName, getHadithBooks, hadithBooks, isHadithBook } from "@/lib/hadith";
 
@@ -24,6 +26,7 @@ export default async function HadithBooksPage() {
       <PageHero eyebrow="الحديث الشريف" title={h.title} subtitle={h.subtitle} />
 
       <div className="mx-auto w-full max-w-6xl px-4 pt-4 pb-16">
+        <ContinueBanner kind="hadith" locale={locale} names={placeNames(locale)} labels={dict.library} />
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {books.map((b) => {
             if (!isHadithBook(b.slug)) return null;

@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BookCheckIcon } from "@/components/icons";
+import { MyLibrary, type LibraryLabels } from "@/components/library/library-panels";
 import { fill } from "@/lib/format";
+import type { PlaceNames } from "@/lib/library";
 import { getSupabase } from "@/lib/supabase/client";
 import type { AuthLabels } from "./auth-forms";
 
@@ -16,7 +18,17 @@ export function displayName(user: User): string {
 }
 
 /** The "My account" page body. Visitors who aren't signed in are sent to log in first. */
-export function AccountView({ locale, labels }: { locale: string; labels: AuthLabels }) {
+export function AccountView({
+  locale,
+  labels,
+  names,
+  library,
+}: {
+  locale: string;
+  labels: AuthLabels;
+  names: PlaceNames;
+  library: LibraryLabels;
+}) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,6 +81,8 @@ export function AccountView({ locale, labels }: { locale: string; labels: AuthLa
           <dd className="text-muted">{fill(labels.memberSince, { date: since })}</dd>
         </div>
       </dl>
+
+      <MyLibrary locale={locale} names={names} labels={library} />
 
       <section className="rounded-2xl bg-brand-500/10 p-4">
         <h2 className="flex items-center gap-2 font-bold text-ink">

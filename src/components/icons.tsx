@@ -212,6 +212,13 @@ export const ArrowIcon = (p: IconProps) => (
   </Base>
 );
 
+/** Bookmark ribbon; CSS fills it when the button is pressed (saved). */
+export const BookmarkIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.5L5.5 21V4.5a1 1 0 0 1 1-1Z" />
+  </Base>
+);
+
 /** A person (account). */
 export const UserIcon = (p: IconProps) => (
   <Base {...p}>

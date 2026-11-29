@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type CSSProperties } from "react";
-import { ArrowIcon, CopyIcon, PlayIcon, ShareIcon } from "@/components/icons";
+import { ArrowIcon, BookmarkIcon, CopyIcon, PlayIcon, ShareIcon } from "@/components/icons";
 import { InlineScript } from "@/components/inline-script";
+import { ReadingSync } from "@/components/library/reading-sync";
 import { ReaderControls } from "@/components/quran/reader-controls";
 import { TranslationText } from "@/components/quran/translation-text";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
@@ -157,6 +158,14 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
         }}
       />
 
+      <ReadingSync
+        kind="quran"
+        refPrefix={`${n}:`}
+        idPrefix="v-"
+        locale={locale}
+        labels={{ saved: dict.library.saved, removed: dict.library.removed, syncError: dict.library.syncError, limit: dict.library.limit }}
+      />
+
       <div
         id="reader"
         data-tr-ur={String(locale === "ur")}
@@ -189,6 +198,16 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
                   <span>{formatNumber(locale, v.n)}</span>
                 </span>
                 <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-bookmark={v.n}
+                    aria-pressed="false"
+                    aria-label={fill(dict.library.bookmarkVerse, { n: formatNumber(locale, v.n) })}
+                    title={fill(dict.library.bookmarkVerse, { n: formatNumber(locale, v.n) })}
+                    className="verse-play"
+                  >
+                    <BookmarkIcon className="size-4" />
+                  </button>
                   <button
                     type="button"
                     data-copy-verse={v.n}

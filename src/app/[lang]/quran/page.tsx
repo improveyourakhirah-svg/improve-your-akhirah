@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { QuranHero } from "@/components/quran/quran-hero";
 import { SurahIndex, type SurahCard } from "@/components/quran/surah-index";
+import { ContinueBanner } from "@/components/library/library-panels";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
+import { placeNames } from "@/lib/place-names";
 import { fill, formatNumber } from "@/lib/format";
 import { getSurahList } from "@/lib/quran";
 
@@ -35,6 +37,7 @@ export default async function QuranIndexPage() {
       />
 
       <div className="mx-auto w-full max-w-6xl px-4 pt-4 pb-16">
+        <ContinueBanner kind="quran" locale={locale} names={placeNames(locale)} labels={dict.library} />
         <SurahIndex
           surahs={surahs}
           locale={locale}

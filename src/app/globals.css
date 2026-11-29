@@ -707,6 +707,10 @@ html[lang="ur"] body {
     background: linear-gradient(135deg, var(--color-gold-200), var(--color-gold-500));
     color: var(--color-brand-900);
   }
+  /* A saved bookmark: the ribbon is filled, not just outlined. */
+  [data-bookmark][aria-pressed="true"] svg path {
+    fill: currentColor;
+  }
 
   /* ---------------- Hadith reader ---------------- */
   /* Arabic hadith text (with diacritics) in Amiri; scales with the same text-size setting as the Quran. */
