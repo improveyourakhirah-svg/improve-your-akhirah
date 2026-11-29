@@ -243,6 +243,14 @@ Legend:
 
 ---
 
+## 5a. User accounts
+- **Supabase Auth** (client's own project, free plan): email + password and Google sign-in. Users' emails and names are stored there; nothing is sent to us.
+- **Libraries (in use 30 Nov 2026):** `@supabase/supabase-js@2.119.2` and `@supabase/ssr@0.12.7`, both MIT, pinned.
+- **Google sign-in:** an OAuth client in the client's Google Cloud project, basic scopes only (name, email, photo), so no Google review is needed. Adding the logo to Google's consent screen needs a privacy policy page and Google verification.
+- **Limits to know:** Supabase's built-in email only delivers to the project's team members, at a few emails an hour. Real sign-up and reset emails need our own sender (Resend, planned).
+
+---
+
 ## 6. Attribution page (required)
 The site must have a "Sources & Credits" page listing:
 - Tanzil (with link)

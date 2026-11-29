@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { sections } from "@/lib/sections";
+import { AccountButton } from "./auth/account-button";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileMenu } from "./mobile-menu";
 import { ThemeToggle } from "./theme-toggle";
@@ -49,6 +50,7 @@ export async function SiteHeader() {
         <div className="ms-auto flex items-center gap-1 lg:ms-2">
           <LanguageSwitcher current={locale} label={dict.a11y.language} className="hidden sm:block" />
           <ThemeToggle toDark={dict.a11y.themeToDark} toLight={dict.a11y.themeToLight} />
+          <AccountButton locale={locale} labels={{ login: dict.auth.login, account: dict.auth.account }} />
           <MobileMenu
             items={items}
             locale={locale}

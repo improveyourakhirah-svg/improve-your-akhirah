@@ -82,6 +82,8 @@
   --line: #e4dcc8;
   --accent: #0f5e5e;
   --focus: #187471;
+  /* Form errors (passes contrast as text and as a border on both surfaces) */
+  --danger: #b42318;
 
   /* Glass */
   --glass-bg: rgb(255 255 255 / 0.62);
@@ -107,6 +109,7 @@
   --line: #1d3e3d;
   --accent: #74cdc7;
   --focus: #e6d6ad;
+  --danger: #f97066;
 
   --glass-bg: rgb(255 255 255 / 0.045);
   --glass-border: rgb(255 255 255 / 0.1);
@@ -129,6 +132,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-danger: var(--danger);
 
   --font-sans: var(--font-manrope), system-ui, sans-serif;
   --font-serif: var(--font-cormorant), Georgia, serif;
@@ -908,6 +912,29 @@ html[lang="ur"] body {
   .field-select:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 1px;
+  }
+  /* Text inputs on account forms; 16px text stops iPhones zooming in on focus. */
+  .field-input {
+    min-height: 3rem;
+    width: 100%;
+    border-radius: 0.875rem;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    padding-inline: 1rem;
+    font-size: 1rem;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .field-input:hover {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+  }
+  .field-input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  .field-input:user-invalid {
+    border-color: var(--danger);
   }
   .prayer-table th,
   .prayer-table td {
