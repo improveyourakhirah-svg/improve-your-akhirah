@@ -3,9 +3,16 @@ import { Suspense } from "react";
 import { ChapterReader, ChapterSkeleton, chapterMetadata } from "@/components/hadith/chapter-reader";
 import { allChapters } from "@/lib/hadith";
 
-/** Every chapter of every book is prerendered (first page; later pages live under /page/[n]). */
+/**
+ * Only the first chapter of each book is prerendered. Prerendering all 335 chapters in 3 languages made the
+ * build about 2.5 GB, because each page's text is stored twice (HTML + RSC payload). Every other chapter is
+ * rendered on its first visit and then served from the cache. Cache Components needs at least one entry here.
+ */
 export async function generateStaticParams() {
-  return allChapters().map(({ book, section }) => ({ book, chapter: String(section.id) }));
+  const seen = new Set<string>();
+  return allChapters()
+    .filter(({ book }) => !seen.has(book) && seen.add(book))
+    .map(({ book, section }) => ({ book, chapter: String(section.id) }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/hadith/[book]/[chapter]">): Promise<Metadata> {

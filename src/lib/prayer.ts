@@ -18,6 +18,8 @@ export type Place = {
   /** IANA timezone of the place, e.g. "Asia/Karachi". Times are shown in it. */
   tz: string;
   source: "gps" | "city";
+  /** For a GPS fix: how far off the browser says it may be, in metres. */
+  accuracy?: number;
 };
 
 /** The Kaaba, Masjid al-Haram. */
@@ -200,6 +202,43 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
   const dLng = rad(b.lng - a.lng);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/**
+ * Where the sun is in the sky: azimuth (degrees clockwise from true north) and altitude (degrees above the
+ * horizon). Low-precision solar formulas, good to well under a degree, which is plenty for finding the Qibla.
+ */
+export function sunPosition(date: Date, lat: number, lng: number): { azimuth: number; altitude: number } {
+  const d = date.valueOf() / 86400000 - 0.5 + 2440588 - 2451545; // days since J2000
+  const M = rad(357.5291 + 0.98560028 * d);
+  const C = rad(1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + rad(102.9372) + Math.PI; // ecliptic longitude
+  const e = rad(23.4397); // obliquity of the ecliptic
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const ra = Math.atan2(Math.sin(L) * Math.cos(e), Math.cos(L));
+  const lw = rad(-lng);
+  const φ = rad(lat);
+  const H = rad(280.16 + 360.9856235 * d) - lw - ra; // hour angle
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(φ) - Math.tan(dec) * Math.cos(φ)); // from south
+  const alt = Math.asin(Math.sin(φ) * Math.sin(dec) + Math.cos(φ) * Math.cos(dec) * Math.cos(H));
+  return { azimuth: (deg(az) + 180 + 360) % 360, altitude: deg(alt) };
+}
+
+/**
+ * Twice a year the sun passes directly over the Kaaba (about 27–28 May at 12:18 and 15–16 July at 12:27 Makkah
+ * time, UTC+3). Shadows everywhere the sun is up then point straight away from the Qibla. Returns the next such
+ * pair of days on or after `from`, as the instants of the first and second day.
+ */
+export function nextSunOverKaaba(from: Date): [Date, Date] {
+  const at = (y: number, m: number, day: number, h: number, min: number) => new Date(Date.UTC(y, m, day, h, min));
+  const windows = (y: number): [Date, Date][] => [
+    [at(y, 4, 27, 9, 18), at(y, 4, 28, 9, 18)],
+    [at(y, 6, 15, 9, 27), at(y, 6, 16, 9, 27)],
+  ];
+  const y = from.getUTCFullYear();
+  // Keep showing a window until its second day is over.
+  const ends = (w: [Date, Date]) => w[1].valueOf() + 12 * 3600 * 1000;
+  return [...windows(y), ...windows(y + 1)].find((w) => ends(w) > from.valueOf())!;
 }
 
 /** Points along the great circle from a to b (the true shortest path, drawn on the map). */

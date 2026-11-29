@@ -20,8 +20,15 @@ import {
 } from "@/lib/quran";
 import { prefsScript } from "@/lib/reader-prefs-script";
 
+/**
+ * Only a few short, often-read surahs are prerendered: Al-Fatiha, Ya-Sin, Ar-Rahman, Al-Waqi'ah, Al-Mulk.
+ * Prerendering all 114 in 3 languages added about 340 MB to the build (each page's text is stored twice,
+ * HTML + RSC payload). The rest render on their first visit and are then served from the cache.
+ */
+const PRERENDERED_SURAHS = [1, 36, 55, 56, 67];
+
 export async function generateStaticParams() {
-  return Array.from({ length: 114 }, (_, i) => ({ surah: String(i + 1) }));
+  return PRERENDERED_SURAHS.map((n) => ({ surah: String(n) }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/quran/[surah]">): Promise<Metadata> {
@@ -41,7 +48,7 @@ function surahName(meta: SurahMeta, locale: string) {
 
 /**
  * The surah number is URL data, so it is read inside <Suspense> (Partial Prefetching / instant navigation).
- * All 114 surahs are still prerendered at build time via generateStaticParams.
+ * Surahs not listed in generateStaticParams render on their first visit.
  */
 export default function SurahPage({ params }: PageProps<"/[lang]/quran/[surah]">) {
   return (

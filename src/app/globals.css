@@ -976,6 +976,16 @@ html[lang="ur"] body {
   .qibla-hub {
     fill: var(--color-gold-500);
   }
+  .qibla-sun circle {
+    fill: var(--color-gold-300);
+    stroke: var(--color-gold-600);
+    stroke-width: 1.5;
+  }
+  .qibla-sun line {
+    stroke: var(--color-gold-600);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
   .qibla-pointer {
     fill: var(--accent);
   }

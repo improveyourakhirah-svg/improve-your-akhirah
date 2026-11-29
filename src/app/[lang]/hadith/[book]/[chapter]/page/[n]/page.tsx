@@ -3,11 +3,13 @@ import { Suspense } from "react";
 import { ChapterReader, ChapterSkeleton, chapterMetadata } from "@/components/hadith/chapter-reader";
 import { allChapters, sectionPages } from "@/lib/hadith";
 
-/** Pages 2+ of the chapters that are longer than one page. */
+/**
+ * Pages 2+ of long chapters are rendered on their first visit and then cached (see the chapter page).
+ * Cache Components needs at least one entry, so only page 2 of the first long chapter is prerendered.
+ */
 export async function generateStaticParams() {
-  return allChapters().flatMap(({ book, section }) =>
-    Array.from({ length: sectionPages(book, section.id).length - 1 }, (_, i) => ({ book, chapter: String(section.id), n: String(i + 2) })),
-  );
+  const first = allChapters().find(({ book, section }) => sectionPages(book, section.id).length > 1);
+  return first ? [{ book: first.book, chapter: String(first.section.id), n: "2" }] : [];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/hadith/[book]/[chapter]/page/[n]">): Promise<Metadata> {

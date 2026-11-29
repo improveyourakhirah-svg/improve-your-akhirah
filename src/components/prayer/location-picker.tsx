@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { LocateIcon, PinIcon, SearchIcon } from "@/components/icons";
 import { loadCities, nearestCity, searchCities } from "@/lib/cities";
-import { fill } from "@/lib/format";
+import { fill, formatNumber } from "@/lib/format";
 import { countryName, type Place } from "@/lib/prayer";
 import { savePrayerPrefs } from "@/lib/prayer-store";
 
@@ -26,7 +26,11 @@ export type LocationLabels = {
   gpsUnavailable: string;
   gpsUnsupported: string;
   privacy: string;
+  roughFix: string;
 };
+
+/** A fix less precise than this (in metres) is probably from the internet connection, not GPS or Wi-Fi. */
+const ROUGH_FIX_M = 3000;
 
 /** Main line and detail line for a place, e.g. "Lahore" / "Punjab, Pakistan". */
 export function placeLines(locale: string, place: Place, labels: Pick<LocationLabels, "near" | "myLocation">) {
@@ -52,6 +56,11 @@ export function LocationPicker({ place, locale, labels }: { place: Place | null;
         <p className="min-w-0 flex-1">
           <span className="block truncate font-bold text-ink">{main}</span>
           {detail && <span className="block truncate text-sm text-muted">{detail}</span>}
+          {place.source === "gps" && (place.accuracy ?? 0) > ROUGH_FIX_M && (
+            <span className="mt-1 block text-sm text-ink">
+              {fill(labels.roughFix, { km: formatNumber(locale, Math.round((place.accuracy ?? 0) / 1000)) })}
+            </span>
+          )}
         </p>
         <button type="button" onClick={() => setEditing(true)} className="chip shrink-0">
           {labels.change}
@@ -134,10 +143,13 @@ function LocationForm({
         const near = await loadCities()
           .then((cities) => nearestCity(cities, lat, lng))
           .catch(() => null);
-        pick({ name: near?.name ?? "", cc: near?.cc ?? "", admin: near?.admin, lat, lng, tz, source: "gps" });
+        const accuracy = Math.round(coords.accuracy);
+        pick({ name: near?.name ?? "", cc: near?.cc ?? "", admin: near?.admin, lat, lng, tz, source: "gps", accuracy });
       },
       (err) => setGps(err.code === err.PERMISSION_DENIED ? "denied" : "unavailable"),
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 },
+      // Ask for a fresh, precise fix: on a laptop without GPS, a cached or low-accuracy fix is often an
+      // internet-provider location many kilometres away.
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
     );
   }
 

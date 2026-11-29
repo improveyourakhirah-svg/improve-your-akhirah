@@ -195,6 +195,9 @@ Legend:
   - The map loads only when the visitor taps "Show map". Next to that button, they're told that OpenStreetMap's servers see the area being viewed.
   - The attribution control is always visible. The browser sends a Referer, which the policy accepts for websites. The service worker must **not** cache tiles when we add the PWA.
   - The compass uses `deviceorientationabsolute` (Android Chrome) or `webkitCompassHeading` (iOS, after a permission tap). Without either, the dial is drawn with north at the top, beside the angle in degrees.
+- **Desktop and no-compass help (27 Nov 2026):**
+  - **Sun guide:** the sun's position comes from standard low-precision solar formulas in `prayer.ts` (no data, no licence needed; checked to within 1°). The two yearly "sun over the Kaaba" moments (27–28 May at 12:18 and 15–16 July at 12:27 Makkah time) are well-known astronomical facts.
+  - **QR code** to open the page on a phone: `qrcode@1.5.4` (MIT, pinned), generated in the browser.
 
 ### 4.3 Hijri calendar: built-in browser `Intl` (recommended)
 - `new Intl.DateTimeFormat('ur-PK-u-ca-islamic-umalqura')` gives Umm al-Qura dates with no data or licence. We add a user "±1 day" setting, because moon sighting in Pakistan often differs from Umm al-Qura.
