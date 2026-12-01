@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type CSSProperties } from "react";
-import { ArrowIcon, BookmarkIcon, CopyIcon, PlayIcon, ShareIcon } from "@/components/icons";
+import { ArrowIcon, BookmarkIcon, CopyIcon, NoteIcon, PlayIcon, ShareIcon } from "@/components/icons";
 import { InlineScript } from "@/components/inline-script";
+import { NoteSync } from "@/components/library/note-sync";
 import { ReadingSync } from "@/components/library/reading-sync";
 import { ReaderControls } from "@/components/quran/reader-controls";
 import { TranslationText } from "@/components/quran/translation-text";
@@ -165,6 +166,7 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
         locale={locale}
         labels={{ saved: dict.library.saved, removed: dict.library.removed, syncError: dict.library.syncError, limit: dict.library.limit }}
       />
+      <NoteSync kind="quran" refPrefix={`${n}:`} idPrefix="v-" locale={locale} context={surahName(meta, locale)} labels={dict.notes} />
 
       <div
         id="reader"
@@ -193,11 +195,12 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
                   </span>
                 </p>
               )}
-              <div className="flex items-center justify-between gap-3">
+              {/* Wraps the buttons under the number only on the narrowest phones (under 360px). */}
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <span className="star-badge" aria-label={fill(q.verseLabel, { n: formatNumber(locale, v.n) })}>
                   <span>{formatNumber(locale, v.n)}</span>
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="ms-auto flex items-center gap-1.5">
                   <button
                     type="button"
                     data-bookmark={v.n}
@@ -207,6 +210,16 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
                     className="verse-play"
                   >
                     <BookmarkIcon className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    data-note={v.n}
+                    aria-haspopup="dialog"
+                    aria-label={fill(dict.notes.noteVerse, { n: formatNumber(locale, v.n) })}
+                    title={fill(dict.notes.noteVerse, { n: formatNumber(locale, v.n) })}
+                    className="verse-play"
+                  >
+                    <NoteIcon className="size-4" />
                   </button>
                   <button
                     type="button"
@@ -263,6 +276,7 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
                   </details>
                 )}
               </div>
+              <div data-note-slot={v.n} />
             </li>
           ))}
         </ol>

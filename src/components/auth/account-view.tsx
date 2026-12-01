@@ -4,8 +4,9 @@ import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BookCheckIcon } from "@/components/icons";
 import { MyLibrary, type LibraryLabels } from "@/components/library/library-panels";
+import type { NoteLabels } from "@/components/library/note-sync";
+import { KhatamSummary, type KhatamLabels } from "@/components/tools/khatam-tracker";
 import { fill } from "@/lib/format";
 import type { PlaceNames } from "@/lib/library";
 import { getSupabase } from "@/lib/supabase/client";
@@ -23,11 +24,15 @@ export function AccountView({
   labels,
   names,
   library,
+  notes,
+  khatam,
 }: {
   locale: string;
   labels: AuthLabels;
   names: PlaceNames;
   library: LibraryLabels;
+  notes: NoteLabels;
+  khatam: KhatamLabels;
 }) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
@@ -82,15 +87,9 @@ export function AccountView({
         </div>
       </dl>
 
-      <MyLibrary locale={locale} names={names} labels={library} />
+      <KhatamSummary locale={locale} labels={khatam} />
 
-      <section className="rounded-2xl bg-brand-500/10 p-4">
-        <h2 className="flex items-center gap-2 font-bold text-ink">
-          <BookCheckIcon className="size-5 text-accent" />
-          {labels.comingTitle}
-        </h2>
-        <p className="mt-1 text-sm text-muted">{labels.comingText}</p>
-      </section>
+      <MyLibrary locale={locale} names={names} labels={library} noteLabels={notes} />
 
       <div className="flex flex-col gap-3 sm:flex-row">
         {providers.includes("email") && (

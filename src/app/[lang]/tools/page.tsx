@@ -14,7 +14,7 @@ const tools = [
   { key: "tasbeeh", Icon: BeadsIcon, href: "/tools/tasbeeh" },
   { key: "names", Icon: StarIcon, href: "/tools/names" },
   { key: "zakat", Icon: CoinsIcon, href: null },
-  { key: "khatam", Icon: BookCheckIcon, href: null },
+  { key: "khatam", Icon: BookCheckIcon, href: "/tools/khatam" },
 ] as const;
 
 export default async function ToolsPage() {

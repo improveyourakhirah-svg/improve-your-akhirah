@@ -59,6 +59,36 @@ export async function saveProgress(place: Place): Promise<void> {
   if (error) throw new LibraryError("other");
 }
 
+/* ---------------- Notes (one private note per verse or hadith) ---------------- */
+
+export type Note = Place & { body: string; updated_at: string };
+
+/** Longest note, in characters (the database checks the same limit). */
+export const NOTE_MAX = 2000;
+
+/** Notes, most recently edited first; optionally only those whose ref starts with `prefix`. */
+export async function listNotes(kind?: LibraryKind, prefix?: string): Promise<Note[]> {
+  let query = db().from("notes").select("kind, ref, path, body, updated_at").order("updated_at", { ascending: false });
+  if (kind) query = query.eq("kind", kind);
+  if (prefix) query = query.like("ref", `${prefix.replace(/[\\%_]/g, "\\$&")}%`);
+  const { data, error } = await query.limit(2000);
+  if (error) throw new LibraryError("other");
+  return data as Note[];
+}
+
+/** Adds or replaces the note on a place. */
+export async function saveNote(place: Place, body: string): Promise<Note> {
+  const row = { ...place, body: body.trim(), updated_at: new Date().toISOString() };
+  const { error } = await db().from("notes").upsert(row, { onConflict: "user_id,kind,ref" });
+  if (error) throw new LibraryError(error.message.includes("note limit") ? "limit" : "other");
+  return row;
+}
+
+export async function deleteNote(kind: LibraryKind, ref: string): Promise<void> {
+  const { error } = await db().from("notes").delete().eq("kind", kind).eq("ref", ref);
+  if (error) throw new LibraryError("other");
+}
+
 /* ---------------- Names for showing a place ---------------- */
 
 /** Display names the server hands to client components (surahs by number, hadith books by slug). */

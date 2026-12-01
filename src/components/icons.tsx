@@ -219,6 +219,21 @@ export const BookmarkIcon = (p: IconProps) => (
   </Base>
 );
 
+/** A page with a pencil: a personal note. CSS fills the page when the item has a note. */
+export const NoteIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path className="note-page" d="M13.5 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-6" />
+    <path d="M17.6 3.4a1.9 1.9 0 0 1 2.7 2.7l-7.1 7.1-3.5.8.8-3.5 7.1-7.1Z" />
+  </Base>
+);
+
+/** A tick. */
+export const CheckIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Base>
+);
+
 /** A person (account). */
 export const UserIcon = (p: IconProps) => (
   <Base {...p}>

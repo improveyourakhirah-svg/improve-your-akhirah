@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
-import { ArrowIcon, BookmarkIcon, CopyIcon, ShareIcon } from "@/components/icons";
+import { ArrowIcon, BookmarkIcon, CopyIcon, NoteIcon, ShareIcon } from "@/components/icons";
 import { InlineScript } from "@/components/inline-script";
+import { NoteSync } from "@/components/library/note-sync";
 import { ReadingSync } from "@/components/library/reading-sync";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
@@ -170,6 +171,7 @@ export async function ChapterReader({
         locale={locale}
         labels={{ saved: dict.library.saved, removed: dict.library.removed, syncError: dict.library.syncError, limit: dict.library.limit }}
       />
+      <NoteSync kind="hadith" refPrefix={`${book}:${section.id}:`} idPrefix="h-" locale={locale} context={name} labels={dict.notes} />
 
       <div
         id="reader"
@@ -196,7 +198,14 @@ export async function ChapterReader({
 
         <ol>
           {items.map((item, i) => (
-            <HadithItem key={`${item.n}-${i}`} item={item} locale={locale} labels={h} bookmarkLabel={dict.library.bookmarkHadith} />
+            <HadithItem
+              key={`${item.n}-${i}`}
+              item={item}
+              locale={locale}
+              labels={h}
+              bookmarkLabel={dict.library.bookmarkHadith}
+              noteLabel={dict.notes.noteHadith}
+            />
           ))}
         </ol>
 
@@ -242,11 +251,13 @@ function HadithItem({
   locale,
   labels: h,
   bookmarkLabel,
+  noteLabel,
 }: {
   item: Hadith;
   locale: string;
   labels: HadithLabels;
   bookmarkLabel: string;
+  noteLabel: string;
 }) {
   const n = formatNumber(locale, item.n);
   return (
@@ -268,6 +279,16 @@ function HadithItem({
             className="verse-play"
           >
             <BookmarkIcon className="size-4" />
+          </button>
+          <button
+            type="button"
+            data-note={item.n}
+            aria-haspopup="dialog"
+            aria-label={fill(noteLabel, { n })}
+            title={fill(noteLabel, { n })}
+            className="verse-play"
+          >
+            <NoteIcon className="size-4" />
           </button>
           <button
             type="button"
@@ -326,6 +347,7 @@ function HadithItem({
           </ul>
         </div>
       )}
+      <div data-note-slot={item.n} />
     </li>
   );
 }

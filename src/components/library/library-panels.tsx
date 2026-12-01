@@ -4,15 +4,18 @@ import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { ArrowIcon, BookmarkIcon, BookIcon, CloseIcon, ScrollIcon } from "@/components/icons";
+import { ArrowIcon, BookmarkIcon, BookIcon, CloseIcon, NoteIcon, ScrollIcon } from "@/components/icons";
+import type { NoteLabels } from "@/components/library/note-sync";
 import { fill } from "@/lib/format";
 import {
   listBookmarks,
+  listNotes,
   listProgress,
   placeLabel,
   removeBookmark,
   type Bookmark,
   type LibraryKind,
+  type Note,
   type PlaceNames,
   type Progress,
 } from "@/lib/library";
@@ -29,22 +32,35 @@ function useLabel(locale: string, names: PlaceNames, labels: LibraryLabels) {
   return (p: { kind: LibraryKind; ref: string }) => placeLabel(p, names, labels, (n) => nf.format(n));
 }
 
-/** "Continue reading" and the bookmark list, for the My account page. */
-export function MyLibrary({ locale, names, labels }: { locale: string; names: PlaceNames; labels: LibraryLabels }) {
+/** "Continue reading", bookmarks and notes, for the My account page. */
+export function MyLibrary({
+  locale,
+  names,
+  labels,
+  noteLabels,
+}: {
+  locale: string;
+  names: PlaceNames;
+  labels: LibraryLabels;
+  noteLabels: NoteLabels;
+}) {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [progress, setProgress] = useState<Progress[]>([]);
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
   const [showAll, setShowAll] = useState(false);
+  const [showAllNotes, setShowAllNotes] = useState(false);
   const [error, setError] = useState("");
   const label = useLabel(locale, names, labels);
 
   useEffect(() => {
     let stale = false;
-    Promise.all([listProgress(), listBookmarks()])
-      .then(([p, b]) => {
+    Promise.all([listProgress(), listBookmarks(), listNotes()])
+      .then(([p, b, n]) => {
         if (stale) return;
         setProgress(p);
         setBookmarks(b);
+        setNotes(n);
         setState("ready");
       })
       .catch(() => !stale && setState("error"));
@@ -141,6 +157,39 @@ export function MyLibrary({ locale, names, labels }: { locale: string; names: Pl
           </>
         ) : (
           <p className="mt-1 text-sm text-muted">{labels.noBookmarks}</p>
+        )}
+      </section>
+
+      <section aria-labelledby="lib-notes">
+        <h2 id="lib-notes" className="font-bold text-ink">
+          {noteLabels.notes}
+        </h2>
+        {notes.length ? (
+          <>
+            {/* Notes are edited or deleted where they were written, so a stray tap here can't lose one. */}
+            <ul className="mt-2 divide-y divide-line rounded-2xl border border-line">
+              {(showAllNotes ? notes : notes.slice(0, FIRST_BOOKMARKS)).map((n) => (
+                <li key={`${n.kind}:${n.ref}`}>
+                  <Link href={`/${locale}${n.path}`} className="group flex min-h-12 items-start gap-3 px-4 py-3">
+                    <NoteIcon className="mt-0.5 size-4 shrink-0 text-gold-600 dark:text-gold-300" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-ink group-hover:text-accent">{label(n)}</span>
+                      <span dir="auto" className="mt-0.5 line-clamp-2 block text-sm break-words text-muted">
+                        {n.body}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {!showAllNotes && notes.length > FIRST_BOOKMARKS && (
+              <button type="button" onClick={() => setShowAllNotes(true)} className="chip mt-3">
+                {fill(labels.showAll, { n: new Intl.NumberFormat(locale).format(notes.length) })}
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="mt-1 text-sm text-muted">{noteLabels.noNotes}</p>
         )}
       </section>
     </div>

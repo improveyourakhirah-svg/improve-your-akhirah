@@ -17,7 +17,14 @@ export default async function Page() {
     <AuthShell title={dict.auth.accountTitle}>
       {/* Signed-in state is only known in the browser. */}
       <Suspense fallback={<FormSkeleton />}>
-        <AccountView locale={locale} labels={dict.auth} names={placeNames(locale)} library={dict.library} />
+        <AccountView
+          locale={locale}
+          labels={dict.auth}
+          names={placeNames(locale)}
+          library={dict.library}
+          notes={dict.notes}
+          khatam={dict.khatam}
+        />
       </Suspense>
     </AuthShell>
   );
