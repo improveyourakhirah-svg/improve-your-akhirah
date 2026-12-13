@@ -23,7 +23,6 @@ export default async function Page() {
           names={placeNames(locale)}
           library={dict.library}
           notes={dict.notes}
-          khatam={dict.khatam}
         />
       </Suspense>
     </AuthShell>

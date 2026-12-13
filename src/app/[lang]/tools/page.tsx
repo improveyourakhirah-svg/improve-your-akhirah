@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowIcon, BeadsIcon, BookCheckIcon, CoinsIcon, StarIcon } from "@/components/icons";
+import { ArrowIcon, CoinsIcon, StarIcon } from "@/components/icons";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 
@@ -11,10 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Tools built so far link to their page; the rest show "Coming soon". */
 const tools = [
-  { key: "tasbeeh", Icon: BeadsIcon, href: "/tools/tasbeeh" },
   { key: "names", Icon: StarIcon, href: "/tools/names" },
   { key: "zakat", Icon: CoinsIcon, href: null },
-  { key: "khatam", Icon: BookCheckIcon, href: "/tools/khatam" },
 ] as const;
 
 export default async function ToolsPage() {

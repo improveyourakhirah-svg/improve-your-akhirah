@@ -6,8 +6,9 @@
  *  3. Each hadith reference exists in our data and contains the expected word.
  * Run after editing the names: `node scripts/check-names.mjs` (Node >= 22.18, it imports a .ts file).
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { namesAudio } from "../src/lib/names-audio.ts";
 import { allahNames } from "../src/lib/names.ts";
 
 const root = process.cwd();
@@ -90,6 +91,21 @@ for (const x of allahNames) {
   if (!hadith) fail(`${x.n} ${x.translit}: ${book} ${n} not found in chapter ${chapter}`);
   else if (!norm(hadith.ar).includes(norm(HADITH_WORD[x.n] ?? ""))) fail(`${x.n} ${x.translit}: ${book} ${n} lacks "${HADITH_WORD[x.n]}"`);
   else if (!HADITH_WORD[x.n]) fail(`${x.n} ${x.translit}: add the expected word to HADITH_WORD`);
+}
+
+// 4. The recitation's timings (src/lib/names-audio.ts), once a recording is added.
+if (namesAudio) {
+  const { src, times } = namesAudio;
+  if (!src.startsWith("/") || !existsSync(path.join(root, "public", src))) fail(`audio: ${src} not found under public/`);
+  if (times.length !== 99) fail(`audio: expected 99 timings, found ${times.length}`);
+  let last = -Infinity;
+  times.forEach((span, i) => {
+    if (!span) return;
+    const [start, end] = span;
+    if (!(start >= 0 && end > start)) fail(`audio: name ${i + 1} has start ${start}, end ${end}`);
+    if (start < last) fail(`audio: name ${i + 1} starts at ${start}, before the previous name ends (${last})`);
+    last = end;
+  });
 }
 
 const withRef = allahNames.filter((x) => x.quran || x.hadith).length;

@@ -8,6 +8,7 @@ import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { fill, formatNumber } from "@/lib/format";
 import { bookName, getHadith, gradeTone, type HadithRef, hadithHref } from "@/lib/hadith";
 import { allahNames, NAMES_LIST_SOURCE, NAMES_VIRTUE_SOURCE } from "@/lib/names";
+import { namesAudio } from "@/lib/names-audio";
 import { getSurahVerses } from "@/lib/quran";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -140,6 +141,16 @@ export default async function NamesPage() {
               count: t.resultCount,
               numberLabel: t.numberLabel,
             }}
+            audio={
+              namesAudio
+                ? {
+                    src: namesAudio.src,
+                    credit: fill(t.audio.recitedBy, { name: namesAudio.reciter[locale as "en" | "ur" | "ar"] }),
+                    times: namesAudio.times,
+                  }
+                : undefined
+            }
+            audioLabels={t.audio}
           />
         </div>
       </div>

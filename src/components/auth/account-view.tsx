@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MyLibrary, type LibraryLabels } from "@/components/library/library-panels";
 import type { NoteLabels } from "@/components/library/note-sync";
-import { KhatamSummary, type KhatamLabels } from "@/components/tools/khatam-tracker";
 import { fill } from "@/lib/format";
 import type { PlaceNames } from "@/lib/library";
 import { getSupabase } from "@/lib/supabase/client";
@@ -25,14 +24,12 @@ export function AccountView({
   names,
   library,
   notes,
-  khatam,
 }: {
   locale: string;
   labels: AuthLabels;
   names: PlaceNames;
   library: LibraryLabels;
   notes: NoteLabels;
-  khatam: KhatamLabels;
 }) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
@@ -86,8 +83,6 @@ export function AccountView({
           <dd className="text-muted">{fill(labels.memberSince, { date: since })}</dd>
         </div>
       </dl>
-
-      <KhatamSummary locale={locale} labels={khatam} />
 
       <MyLibrary locale={locale} names={names} labels={library} noteLabels={notes} />
 

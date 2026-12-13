@@ -96,6 +96,7 @@ The plan is now 6 weeks for one developer. The pace is tight, so phases overlap.
   - **Not yet:** per-prayer minute adjustments, Ramadan Isha +30 for Umm al-Qura, adhan notifications (week 5), and syncing the place to the account (week 4).
   - **Needs testing on real phones:** the compass (iPhone permission prompt, Android absolute heading, screen rotation).
 - **99 Names as built (26 Nov 2026):** `/tools/names`. All 99 names on one prerendered page, with a filter by name, meaning or number (Arabic, Urdu or Latin script; Urdu/Arabic digits work). Above the list: Quran 7:180, the Bukhari 7392 virtue, and an "About this list" note with the Tirmidhi 3507 grading. Data and checks: see SOURCES.md §4.5.
+- **Duas & Azkar as built (13 Dec 2026):** `/duas`, 79 duas in 9 categories (morning & evening, after prayer, sleep, food & fasting, home/mosque/daily life, travel, hardship, forgiveness & guidance, Quranic duas), on one prerendered page with jump links, a count badge, the source link with gradings, and a copy button. The Arabic is quoted at build time from our Quran and hadith data, never typed in. Meanings are ours, awaiting scholar review. Data and checks: see SOURCES.md §4.4.
 - Notifications switched on (prayer times, daily ayah, Khatam reminder).
 - Installable PWA; "save surah for offline"; offline banner.
 - **M4:** daily tools, install and notifications work on Android and iPhone. **Client demo #2.**
@@ -104,6 +105,7 @@ The plan is now 6 weeks for one developer. The pace is tight, so phases overlap.
 Planned to start once all daily tools ship. Nothing here is built yet unless it says so.
 - **One rule for all audio:** whatever is playing is highlighted on screen and, with "Follow along" on, kept in view. The Quran reader already does this for each verse and for the Bismillah. Apply the same to 99 Names, Duas and translation audio.
 - **99 Names audio:** play one name, or all 99 in order, with the card that is playing highlighted.
+  - **Player built (13 Dec 2026):** "Play all" plays one continuous recording and highlights (and follows) each name; a name's own button plays just that name. It stays hidden until a recording is set in `src/lib/names-audio.ts`.
   - Needs an audio source; none with a clear open licence has been found yet.
   - Options: (a) record our own, e.g. the client's reciter; (b) a licensed recording; (c) the browser's built-in Arabic voice. (c) is free, but quality varies, some phones have no Arabic voice, and it risks mispronouncing the names. **Client decision.**
 - **Tasbeeh audio (client request, 26 Nov 2026):** a play button that recites the selected dhikr, with the phrase highlighted while it plays. Optionally recite on each tap, with an off switch. It needs the same audio source decision as 99 Names; the 8 phrases are short, so one recording session could cover both.

@@ -8,9 +8,25 @@ export function normalizeArabic(s: string) {
     // Urdu keyboards type ی ک ہ for the Arabic ي ك ه.
     .replace(/[ىی]/g, "ي")
     .replace(/ک/g, "ك")
-    .replace(/[ةہۃ]/g, "ه")
+    .replace(/[ةہۃھ]/g, "ه")
     .replace(/^ال/, "")
     .replace(/\s+/g, "");
+}
+
+/**
+ * Looser still, for searching longer text (duas): punctuation and digits are dropped, and an alif inside a
+ * word is ignored, so the Quran's small alif (سُبۡحَٰنَكَ, إِلَٰهَ) and a typed one (سبحانك, اله) match either way.
+ * Apply it to both the text and the query.
+ */
+export function looseArabic(s: string) {
+  return normalizeArabic(
+    s
+      .replace(/[،؛.,:!؟"'()«»﴿﴾٠-٩۰-۹۔]/g, " ")
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/\u0670/g, "")
+      .replace(/(\S)ا/g, "$1")
+      .replace(/(\S)ا/g, "$1"), // twice, for two alifs in a row
+  );
 }
 
 /** Arabic-Indic (٠-٩) and Urdu/Persian (۰-۹) digits to ASCII, so "۲۰" finds 20. */

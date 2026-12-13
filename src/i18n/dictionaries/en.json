@@ -56,7 +56,7 @@
       },
       "tools": {
         "title": "Daily tools",
-        "text": "Tasbeeh counter, 99 Names of Allah, Zakat calculator and Khatam tracker."
+        "text": "99 Names of Allah and Zakat calculator."
       }
     },
     "available": "Available"
@@ -202,10 +202,6 @@
     "subtitle": "Small everyday helpers for your worship. Everything works in your browser.",
     "open": "Open",
     "items": {
-      "tasbeeh": {
-        "title": "Tasbeeh counter",
-        "text": "Count your dhikr with a tap, with targets and the after-prayer tasbeeh."
-      },
       "names": {
         "title": "99 Names of Allah",
         "text": "The Beautiful Names with their meanings."
@@ -213,38 +209,7 @@
       "zakat": {
         "title": "Zakat calculator",
         "text": "Work out the zakat due on your savings, gold and silver."
-      },
-      "khatam": {
-        "title": "Khatam tracker",
-        "text": "Plan and track a complete reading of the Quran."
       }
-    },
-    "tasbeeh": {
-      "title": "Tasbeeh counter",
-      "subtitle": "Tap the circle to count. Your counts are saved on this device.",
-      "modeLabel": "Counting mode",
-      "counter": "Counter",
-      "afterPrayer": "After prayer (33 · 33 · 34)",
-      "dhikrLabel": "Dhikr",
-      "targetLabel": "Target",
-      "noLimit": "No limit",
-      "tap": "Tap to count",
-      "countOf": "{dhikr}: {n} of {target}. Tap to count",
-      "countFree": "{dhikr}: {n}. Tap to count",
-      "undo": "Undo",
-      "reset": "Reset",
-      "undoReset": "Undo reset",
-      "rounds": "Rounds completed",
-      "total": "All-time total",
-      "vibrate": "Vibrate",
-      "roundDone": "{dhikr} × {n} complete",
-      "stepDone": "{dhikr} complete. Next one",
-      "allDone": "All three complete. May Allah accept it.",
-      "startAgain": "Tap to start again",
-      "stepOf": "Step {n} of {total}",
-      "afterPrayerNote": "The Prophet ﷺ taught saying SubhanAllah 33 times, Alhamdulillah 33 times and Allahu Akbar 34 times after every obligatory prayer.",
-      "source": "Sahih Muslim, hadith 1349",
-      "saved": "Saved in this browser only. Clearing your browser data resets it."
     },
     "names": {
       "title": "99 Names of Allah",
@@ -261,7 +226,21 @@
       "resultCount": "{n} names",
       "numberLabel": "Name {n}",
       "quranRef": "Quran {ref}",
-      "hadithRef": "{book} {n}"
+      "hadithRef": "{book} {n}",
+      "audio": {
+        "playAll": "Play all 99 names",
+        "play": "Play",
+        "pause": "Pause",
+        "playName": "Play {name}",
+        "previous": "Previous name",
+        "next": "Next name",
+        "nowPlaying": "{n}. {name}",
+        "follow": "Follow along",
+        "close": "Close player",
+        "loading": "Loading…",
+        "error": "The recitation could not be loaded. Check your connection and try again.",
+        "recitedBy": "Recited by {name}"
+      }
     }
   },
   "prayer": {
@@ -402,7 +381,7 @@
     "loginSubtitle": "Log in to keep your bookmarks, notes and reading progress on all your devices.",
     "signup": "Sign up",
     "signupTitle": "Create your free account",
-    "signupSubtitle": "Save bookmarks and notes, track your Khatam, and carry on where you left off on any device.",
+    "signupSubtitle": "Save bookmarks and notes, and carry on where you left off on any device.",
     "google": "Continue with Google",
     "or": "or",
     "name": "Your name",
@@ -491,41 +470,35 @@
     "error": "Couldn't save. Check your connection and try again.",
     "limit": "You have reached the note limit. Delete some to add more."
   },
-  "khatam": {
-    "title": "Khatam tracker",
-    "subtitle": "Read the whole Quran juz by juz, and see how far you have come.",
-    "loading": "Loading…",
-    "signedOutTitle": "Track your Khatam",
-    "signedOutText": "Log in to tick off each juz as you read it. Your progress is saved to your account and shows on all your devices.",
-    "login": "Log in",
-    "signup": "Create a free account",
-    "startTitle": "Begin a Khatam",
-    "startAgainTitle": "Begin your next Khatam",
-    "startText": "Tick off each of the 30 juz as you finish it, in any order. Your progress is saved to your account.",
-    "lastFinished": "You completed your last Khatam on {date}.",
-    "start": "Start a Khatam",
-    "starting": "Starting…",
-    "progressTitle": "Khatam progress",
-    "progress": "{n} of {total} juz read",
-    "remaining": "{n} to go",
-    "startedOn": "Started {date}",
-    "next": "Next to read",
-    "gridTitle": "The 30 juz",
-    "gridHint": "Tap a juz when you have read it. Tap it again to undo.",
-    "gridLocked": "This Khatam is complete.",
-    "completeTitle": "Khatam complete",
-    "completeText": "You have read the whole Quran. May Allah accept it from you.",
-    "completeDates": "Started {start}, finished {end}.",
-    "startAnother": "Start a new Khatam",
-    "historyTitle": "Completed Khatams ({n})",
-    "historyItem": "{start} – {end}",
-    "duration": "{n} days",
-    "durationOne": "{n} day",
-    "accountNone": "Track a full reading of the Quran, juz by juz.",
-    "completedCount": "Completed: {n}",
-    "error": "Couldn't save. Check your connection and try again.",
-    "loadError": "Couldn't load your Khatam. Check your connection and try again.",
-    "limit": "You have reached the limit of saved Khatams.",
-    "retry": "Try again"
+  "duas": {
+    "title": "Duas & Azkar",
+    "subtitle": "Remembrance for the day and night, and chosen supplications, quoted from the Quran and authentic hadith.",
+    "categoriesLabel": "Categories",
+    "categories": {
+      "morning-evening": "Morning & evening",
+      "after-prayer": "After prayer",
+      "sleep": "Sleep & waking",
+      "eating": "Food & fasting",
+      "daily": "Home, mosque & daily life",
+      "travel": "Travel",
+      "hardship": "Hardship & illness",
+      "guidance": "Forgiveness & guidance",
+      "quran": "Duas from the Quran"
+    },
+    "times": "{n} times",
+    "quranRef": "Quran {ref}",
+    "hadithRef": "{book} {n}",
+    "practice": "When and how often: {ref}",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyLabel": "Copy: {title}",
+    "copyFailed": "Couldn't copy",
+    "aboutTitle": "About these duas",
+    "about": "The Arabic of every dua is quoted word for word from the Quran or from the hadith collections on this site, with a link to its source. Hadith from Bukhari and Muslim are shown as they are; from the other books we use only those graded Sahih or Hasan by al-Albani, and show every grading.",
+    "review": "The titles, notes and meanings are written by us and are awaiting review by a scholar.",
+    "search": "Search duas",
+    "searchPlaceholder": "Search: sleep, travel, forgiveness, or Arabic words…",
+    "searchResults": "{n} duas found",
+    "searchNone": "No duas match your search. Try another word."
   }
 }

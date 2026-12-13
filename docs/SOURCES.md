@@ -215,6 +215,13 @@ Legend:
   - **English and Urdu meanings are written by us** and marked for scholar review.
   - Start with about 60 core azkar: morning/evening, after salah, sleep, travel, eating.
 - **Backup:** rn0x/Adhkar-json for the Arabic only.
+- **As built (13 Dec 2026):** `/duas`, 79 entries in 9 categories, defined in `src/lib/duas.ts`. No new dependency or dataset.
+  - **Arabic:** never typed in by hand. Each entry names its source (a hadith in `src/data/hadith`, or Quran verses) and the phrases where the dua starts and ends; `src/lib/arabic-span.ts` quotes those exact words, with the edition's own diacritics, when the page is built. Where a narrator's comment interrupts the words, the entry joins the pieces around it (Muslim 6908, Abu Dawud 5074).
+  - **Narrations:** Bukhari and Muslim are used as they are. From the Sunan, only hadith graded Sahih or Hasan by al-Albani in our data; every grader's verdict is shown. Left out: "Hasbiyallah… seven times" (Abu Dawud 5081, graded Mawdu' by al-Albani). Bukhari 834 has a corrupted character in our copy, so Zalamtu nafsi is quoted from Bukhari 6326.
+  - **Quran duas** are quoted from the Uthmani text with verse numbers; where the time or number of repetitions comes from a hadith (the three Quls, Ayat al-Kursi, the dua of Yunus, Rabbana atina), that hadith is linked as well.
+  - **Titles, notes and English/Urdu meanings:** written by us, marked for scholar review on the page. The Arabic page shows no meaning.
+  - **Checks:** `node scripts/check-duas.mjs` re-checks every source, phrase and grading (`--print` prints all the Arabic for proofreading). A missing phrase also fails the build.
+  - **Not yet:** transliteration, audio, and favourites synced to the account.
 
 ### 4.5 99 Names of Allah
 - AlAdhan `GET https://api.aladhan.com/v1/asmaAlHusna` returns all 99 (Arabic, transliteration, English meaning). It contains spelling errors ("Maginificent", "Inhertior", "Soverign"), and no licence is stated.
@@ -224,6 +231,10 @@ Legend:
   - **Grading:** the list's chain is graded Da'if in our data (al-Albani, Ahmad Shakir, Zubair Ali Zai). The Junagarhi footnote on Quran 7:180 (our QuranEnc data) also says the lists are weak and *mudraj* (a narrator's addition). The page says so. The virtue ("99 names … enters Paradise") is cited from Sahih al-Bukhari 7392.
   - **References:** 91 names link to a Quran verse and 3 to a Bukhari hadith (6317 for al-Muqaddim/al-Mu'akhkhir, 6099 for al-Sabur); 5 have none (al-Khafid, al-Wajid, al-Majid, al-Mani', al-Rashid). Some verses use the name itself, others the action it describes. `node scripts/check-names.mjs` re-checks the Arabic against Tirmidhi 3507 and every reference against our Quran and hadith text.
   - **Transliterations and English/Urdu meanings:** written by us, marked for scholar review. The Arabic page shows no meaning.
+- **Audio (player built 13 Dec 2026, no recording yet):** the client wants one continuous recitation of all 99, playing straight through with each name highlighted, and each name playable on its own.
+  - No openly licensed recording found (searched 13 Dec 2026): the Matheson Trust and Salman Spiritual offer downloads but state no licence; well-known recordings in apps and on video sites belong to their reciters or publishers.
+  - Options for the client: a recording they like, with the reciter's or publisher's written permission; a reciter commissioned to record our list; or the browser's text-to-speech (not recommended for the Names of Allah).
+  - To add it: the file goes in `public/audio/names/`, and the reciter and start/end time of each name (in our Tirmidhi 3507 order) go in `src/lib/names-audio.ts`; `node scripts/check-names.mjs` checks the timings. Record the recording and its permission here.
 
 ### 4.6 Zakat calculator
 - Pure formula (2.5% of zakatable wealth above nisab).
