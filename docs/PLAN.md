@@ -130,7 +130,9 @@ Built 14 Dec 2026; functionality first, the full redesign comes later.
 - Later: a side panel for tafsir.
 - **Urdu text now matches the Urdu audio (14 Dec 2026):** the reader shows Fateh Muhammad Jalandhry's translation (Tanzil.net), which Shamshad Ali Khan reads, instead of Junagarhi. Jalandhry has no footnotes, so the Urdu footnotes are gone; English footnotes stay.
 - **No long silences in translation audio:** each English and Urdu file is played from where the speech starts to where it ends.
-- **Word highlighting in translations too (14 Dec 2026):** the word being read is highlighted in Urdu and English as well as Arabic, inside the highlighted block. Translation recordings have no word timings, so they are estimated from the recording's pauses and the words' lengths (`src/lib/word-timing.ts`): close, re-synced at each pause, but it can be a word early or late in a long phrase (more often in Urdu, read with few pauses).
+- **Translation word highlighting: tried and removed (14 Dec 2026).** Translation recordings have no word timings; estimating them from pauses drifted from the audio, so the client asked to remove it. Urdu and English are highlighted as a whole block while read; only Arabic has word highlighting.
+- **Listen follows Show (14 Dec 2026):** a Listen button appears only for a translation that is shown; with none shown, there is no Listen group. Hiding a translation never cuts audio that is playing: only Pause stops it. Once playback stops (Pause, closing the player, end of surah), listening to a hidden translation is switched off.
+- **Verse cards (14 Dec 2026):** every verse sits in its own box; the one being recited turns gold.
 - **Fixed:** the player sometimes jumped from one verse's translation straight to the next verse's Urdu, skipping its Arabic (the end of a translation file was acted on twice).
 
 ### Week 6: Stories + testing + launch (Phase 7)

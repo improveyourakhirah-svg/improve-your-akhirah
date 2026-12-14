@@ -212,7 +212,7 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
 
         <ol className="mt-2">
           {verses.map((v) => (
-            <li key={v.n} id={`v-${v.n}`} className="verse">
+            <li key={v.n} id={`v-${v.n}`} className="verse verse-card">
               {juzStarts.has(v.n) && (
                 <p className="juz-marker">
                   <span>{fill(q.juzMarker, { n: formatNumber(locale, juzStarts.get(v.n)!.number) })}</span>

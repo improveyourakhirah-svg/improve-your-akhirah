@@ -578,6 +578,32 @@ html[lang="ur"] body {
       inset 0 0 0 1px rgb(217 196 143 / 0.45),
       0 18px 40px -26px rgb(10 68 68 / 0.5);
   }
+  /* Quran reader: each verse is its own card; the one being recited turns gold (data-active, above). */
+  .verse-card {
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    padding: 1rem 1rem 1.25rem;
+    box-shadow: 0 10px 30px -24px rgb(10 68 68 / 0.35);
+    transition:
+      background-color 0.5s,
+      border-color 0.5s,
+      box-shadow 0.5s;
+  }
+  @media (min-width: 640px) {
+    .verse-card {
+      padding: 1.25rem 1.5rem 1.5rem;
+    }
+  }
+  .verse-card[data-active] {
+    border-color: color-mix(in oklab, var(--color-gold-400) 70%, transparent);
+    background:
+      linear-gradient(135deg, rgb(217 196 143 / 0.2), rgb(63 176 170 / 0.08)),
+      var(--surface-raised);
+    box-shadow:
+      inset 0 0 0 1px rgb(217 196 143 / 0.5),
+      0 18px 40px -22px rgb(10 68 68 / 0.55);
+  }
   /* With "Listen to translations" on: the part of the verse being read (Arabic, Urdu or English).
      The spread shadow pads the tint without moving the text. */
   .verse [data-speaking] {
@@ -745,23 +771,7 @@ html[lang="ur"] body {
     outline-offset: 2px;
   }
 
-  /* The word being said: Arabic (from the recording's word timings) and translations (estimated). */
-  .tr .w {
-    border-radius: 0.3em;
-    transition:
-      background-color 0.15s,
-      color 0.15s;
-  }
-  .tr .w[data-word] {
-    background: color-mix(in oklab, var(--color-gold-300) 60%, transparent);
-    box-shadow: 0 0 0 0.12em color-mix(in oklab, var(--color-gold-300) 60%, transparent);
-    color: var(--color-brand-900);
-  }
-  [data-theme="dark"] .tr .w[data-word] {
-    background: color-mix(in oklab, var(--color-gold-400) 35%, transparent);
-    box-shadow: 0 0 0 0.12em color-mix(in oklab, var(--color-gold-400) 35%, transparent);
-    color: var(--color-cream-100);
-  }
+  /* The Arabic word being recited (recordings with word timings). */
   .quran-text .w {
     border-radius: 0.4em;
     transition:
@@ -779,7 +789,6 @@ html[lang="ur"] body {
     color: var(--color-cream-100);
   }
   @media (prefers-reduced-motion: reduce) {
-    .tr .w,
     .quran-text .w {
       transition: none;
     }

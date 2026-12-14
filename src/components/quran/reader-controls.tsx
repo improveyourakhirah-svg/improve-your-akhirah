@@ -18,8 +18,6 @@ import {
 import { reciters, verseAudioUrl } from "@/lib/reciters";
 import { trimmed } from "@/lib/trim-audio";
 import type { SurahTimings } from "@/lib/verse-timings";
-import { endsPhrase, estimateWordTimes, wordWeight, type WordTimes } from "@/lib/word-timing";
-import { wrapWords } from "@/lib/wrap-words";
 import {
   TRANSLATION_ORDER,
   translationAudioUrl,
@@ -132,8 +130,6 @@ export function ReaderControls({
     words: [number, number, number][];
     spans: HTMLElement[];
   } | null>(null);
-  /** The translation being read: its word spans and their estimated times (see word-timing.ts). */
-  const clipWords = useRef<{ spans: HTMLElement[]; times: WordTimes } | null>(null);
   /** Which start() the clip's current file belongs to, so its "finished" is acted on only once. */
   const clipSeq = useRef(0);
   const wordRef = useRef<HTMLElement | null>(null);
@@ -302,6 +298,26 @@ export function ReaderControls({
   /** The element playing (or paused) now. */
   const current = useCallback(() => (modeRef.current === "chapter" ? chapterRef.current : audioRef.current), []);
 
+  /**
+   * Hiding a translation never cuts its audio: playback goes on as chosen under "Listen". Once playback
+   * stops (Pause, closing the player, the end of the surah), listening to a hidden translation is switched
+   * off, since its Listen button is not shown to switch it off later.
+   */
+  const dropHiddenListening = useCallback(() => {
+    const p = parsePrefs(readPrefsRaw(), locale);
+    const listen = { ur: p.listen.ur && p.tr.ur, en: p.listen.en && p.tr.en };
+    if (listen.ur !== p.listen.ur || listen.en !== p.listen.en) update({ listen });
+  }, [locale, update]);
+
+  /** The listener pressed Pause (toolbar, player, a verse's button, or headset/lock screen). */
+  const pauseByUser = useCallback(() => {
+    current()?.pause();
+    dropHiddenListening();
+  }, [current, dropHiddenListening]);
+
+  // Tidy listening choices left over from an earlier visit.
+  useEffect(() => dropHiddenListening(), [dropHiddenListening]);
+
   /** This surah's word timings for a reciter: fetched once per page, null if unavailable. */
   const getTimings = useCallback(
     (reciter: string) => {
@@ -338,7 +354,6 @@ export function ReaderControls({
       // Repeat applies to the Arabic (for memorising); translations are read once, after it.
       playsLeft.current = part !== "ar" || n === 0 ? 1 : p.repeat === 0 ? Infinity : p.repeat;
       chapterVerse.current = null;
-      clipWords.current = null;
       clearWord();
       setActive(true);
       setVerse(n);
@@ -353,7 +368,9 @@ export function ReaderControls({
 
       // The Arabic of a verse: from the whole-surah recording when its timings line up with the text.
       if (part === "ar" && n > 0) {
-        const t = timingsReady.current.has(p.reciter) ? timingsReady.current.get(p.reciter) : await getTimings(p.reciter);
+        const t = timingsReady.current.has(p.reciter)
+          ? timingsReady.current.get(p.reciter)
+          : await getTimings(p.reciter);
         if (seq !== startSeq.current) return; // another verse was asked for meanwhile
         const v = t?.verses[n];
         const spans = [...document.querySelectorAll<HTMLElement>(`#v-${n} .quran-text .w`)];
@@ -411,13 +428,6 @@ export function ReaderControls({
           );
         }
         clipEnd.current = t.end;
-        // Time each word from the pauses in the recording, to highlight it as it is read.
-        const para = document.querySelector<HTMLElement>(`#v-${n} .tr-${part} > p`);
-        if (para && t.voiced.length) {
-          const spans = wrapWords(para);
-          const words = spans.map((s) => s.textContent ?? "");
-          clipWords.current = { spans, times: estimateWordTimes(words.map(wordWeight), words.map(endsPhrase), t.voiced) };
-        }
       }
       clip.playbackRate = p.speed;
       clip.play().catch((err: unknown) => {
@@ -442,32 +452,35 @@ export function ReaderControls({
    * the finished audio belongs to: the same end can be reported twice (the speech ends right at the end of
    * the file), and acting on both would skip the next part.
    */
-  const finished = useCallback((seq: number) => {
-    if (seq !== startSeq.current) return;
-    playsLeft.current -= 1;
-    const chapter = modeRef.current === "chapter" ? chapterRef.current : null;
-    if (playsLeft.current > 0) {
-      const el = current();
-      if (!el) return;
-      el.currentTime = chapter && chapterVerse.current ? chapterVerse.current.start / 1000 : 0;
-      el.play().catch(() => setStatus("error"));
-      return;
-    }
-    const next = nextAfter(verseRef.current, partRef.current);
-    // Leaving the surah recording (for a translation, or the end): stop it right at the verse's end.
-    if (chapter && next?.part !== "ar") chapter.pause();
-    chapterVerse.current = null;
-    clipWords.current = null;
-    if (next) void start(next.n, next.part);
-    else {
-      current()?.pause();
-      clearWord();
-      setPlaying(false);
-    }
-  }, [current, nextAfter, start, clearWord]);
+  const finished = useCallback(
+    (seq: number) => {
+      if (seq !== startSeq.current) return;
+      playsLeft.current -= 1;
+      const chapter = modeRef.current === "chapter" ? chapterRef.current : null;
+      if (playsLeft.current > 0) {
+        const el = current();
+        if (!el) return;
+        el.currentTime = chapter && chapterVerse.current ? chapterVerse.current.start / 1000 : 0;
+        el.play().catch(() => setStatus("error"));
+        return;
+      }
+      const next = nextAfter(verseRef.current, partRef.current);
+      // Leaving the surah recording (for a translation, or the end): stop it right at the verse's end.
+      if (chapter && next?.part !== "ar") chapter.pause();
+      chapterVerse.current = null;
+      if (next) void start(next.n, next.part);
+      else {
+        current()?.pause();
+        clearWord();
+        setPlaying(false);
+        dropHiddenListening();
+      }
+    },
+    [current, nextAfter, start, clearWord, dropHiddenListening],
+  );
 
-  // While audio plays: highlight the word being said (Arabic from the recording's word timings,
-  // translations from the estimate), move the progress bar, and notice the end of the verse.
+  // While audio plays: highlight the Arabic word being recited (from the recording's word timings),
+  // move the progress bar, and notice the end of the verse or translation.
   useEffect(() => {
     const chapter = chapterRef.current;
     const clip = audioRef.current;
@@ -493,12 +506,7 @@ export function ReaderControls({
         } else light(null);
         if (ms >= v.end) finished(v.seq);
       } else if (modeRef.current === "clip") {
-        const cw = clipWords.current;
-        if (words && cw) {
-          const t = clip.currentTime;
-          const i = cw.times.findIndex(([a, b]) => t >= a && t < b);
-          if (i >= 0) light(cw.spans[i]);
-        } else light(null);
+        light(null);
         if (clip.currentTime >= clipEnd.current) {
           clipEnd.current = Infinity;
           finished(clipSeq.current);
@@ -540,8 +548,8 @@ export function ReaderControls({
     if (!audio) return;
     if (!active) return void start(firstVerse);
     if (audio.paused) audio.play().catch(() => setStatus("error"));
-    else audio.pause();
-  }, [active, current, firstVerse, start]);
+    else pauseByUser();
+  }, [active, current, firstVerse, start, pauseByUser]);
 
   const step = useCallback(
     (delta: number) => {
@@ -569,10 +577,10 @@ export function ReaderControls({
 
   function close() {
     startSeq.current++;
+    dropHiddenListening();
     audioRef.current?.pause();
     chapterRef.current?.pause();
     chapterVerse.current = null;
-    clipWords.current = null;
     clearWord();
     setActive(false);
     setShowOptions(false);
@@ -588,12 +596,12 @@ export function ReaderControls({
       const button = (e.target as Element).closest<HTMLElement>("[data-play-verse]");
       if (!button) return;
       const n = Number(button.dataset.playVerse);
-      if (n === verseRef.current && playingRef.current) current()?.pause();
+      if (n === verseRef.current && playingRef.current) pauseByUser();
       else void start(n);
     };
     root.addEventListener("click", onClick);
     return () => root.removeEventListener("click", onClick);
-  }, [current, start]);
+  }, [pauseByUser, start]);
 
   // Highlight and follow the verse being recited.
   useEffect(() => {
@@ -645,10 +653,23 @@ export function ReaderControls({
       artwork: [{ src: "/brand/logo-512.png", sizes: "512x512", type: "image/png" }],
     });
     navigator.mediaSession.setActionHandler("play", () => void current()?.play());
-    navigator.mediaSession.setActionHandler("pause", () => current()?.pause());
+    navigator.mediaSession.setActionHandler("pause", pauseByUser);
     navigator.mediaSession.setActionHandler("previoustrack", () => step(-1));
     navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
-  }, [active, verse, part, prefs.reciter, surahName, labels.bismillah, labels.urdu, labels.english, locale, step, current]);
+  }, [
+    active,
+    verse,
+    part,
+    prefs.reciter,
+    surahName,
+    labels.bismillah,
+    labels.urdu,
+    labels.english,
+    locale,
+    step,
+    current,
+    pauseByUser,
+  ]);
 
   // Stop audio when leaving the page.
   useEffect(() => {
@@ -686,31 +707,13 @@ export function ReaderControls({
                   key={lang}
                   type="button"
                   aria-pressed={prefs.tr[lang]}
-                  onClick={() => update({ tr: { ...prefs.tr, [lang]: !prefs.tr[lang] } })}
-                  className="chip"
-                >
-                  {lang === "ur" ? labels.urdu : labels.english}
-                </button>
-              ))}
-            </div>
-            <div role="group" aria-labelledby={listenLabelId} className="flex items-center gap-1">
-              <span id={listenLabelId} className="flex items-center gap-1 pe-1 text-xs font-semibold text-muted">
-                <HeadphonesIcon className="size-4" />
-                <span>{labels.listen}</span>
-                <span className="sr-only">{labels.listenTranslations}</span>
-              </span>
-              {(["ur", "en"] as const).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  aria-pressed={prefs.listen[lang]}
-                  aria-describedby={`${listenLabelId}-hint`}
                   onClick={() => {
-                    const on = !prefs.listen[lang];
-                    // Show the text being read, so it can be highlighted as it plays.
+                    const shown = !prefs.tr[lang];
+                    // Hiding a translation doesn't cut its audio while playing; when nothing is playing,
+                    // there is nothing to finish, so listening to it is switched off too.
                     update({
-                      listen: { ...prefs.listen, [lang]: on },
-                      ...(on ? { tr: { ...prefs.tr, [lang]: true } } : {}),
+                      tr: { ...prefs.tr, [lang]: shown },
+                      ...(shown || playingRef.current ? {} : { listen: { ...prefs.listen, [lang]: false } }),
                     });
                   }}
                   className="chip"
@@ -718,10 +721,34 @@ export function ReaderControls({
                   {lang === "ur" ? labels.urdu : labels.english}
                 </button>
               ))}
-              <span id={`${listenLabelId}-hint`} className="sr-only">
-                {labels.listenHint}
-              </span>
             </div>
+            {/* Listening is offered only for the translations shown. */}
+            {(prefs.tr.ur || prefs.tr.en) && (
+              <div role="group" aria-labelledby={listenLabelId} className="flex items-center gap-1">
+                <span id={listenLabelId} className="flex items-center gap-1 pe-1 text-xs font-semibold text-muted">
+                  <HeadphonesIcon className="size-4" />
+                  <span>{labels.listen}</span>
+                  <span className="sr-only">{labels.listenTranslations}</span>
+                </span>
+                {(["ur", "en"] as const)
+                  .filter((lang) => prefs.tr[lang])
+                  .map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      aria-pressed={prefs.listen[lang]}
+                      aria-describedby={`${listenLabelId}-hint`}
+                      onClick={() => update({ listen: { ...prefs.listen, [lang]: !prefs.listen[lang] } })}
+                      className="chip"
+                    >
+                      {lang === "ur" ? labels.urdu : labels.english}
+                    </button>
+                  ))}
+                <span id={`${listenLabelId}-hint`} className="sr-only">
+                  {labels.listenHint}
+                </span>
+              </div>
+            )}
             <button
               type="button"
               popoverTarget={settingsId}
