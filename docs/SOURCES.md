@@ -239,6 +239,12 @@ Legend:
 ### 4.6 Zakat calculator
 - Pure formula (2.5% of zakatable wealth above nisab).
 - Nisab needs current gold and silver prices. In v1 an admin enters the PKR price per tola (and the user can override it). This avoids a paid metals-price API.
+- **As built (14 Dec 2026):** `/tools/zakat`, worked out in the browser (`src/lib/zakat.ts`); what the visitor types is saved only in their browser.
+  - **Reference:** how TCF's calculator works (fields and nisab rule only; no text or design copied): https://www.tcf.org.pk/zakat-calculator/
+  - **Rules (Hanafi, as common in Pakistan):** 2.5% of zakatable wealth minus debts due now, when it reaches the nisab. Nisab 7.5 tola (87.48 g) gold or 52.5 tola (612.36 g) silver; the gold nisab only when gold is the only zakatable asset, otherwise silver. Gold (jewellery included) counts by its full weight at the 24k price: in the Hanafi view, gold that makes up most of a piece is treated as all gold. Simpler for visitors, and never gives less than is due. 1 tola = 11.6638 g. Hawl, and what isn't counted (home, car, household goods), are explained on the page.
+  - **Fields:** gold and silver weight, in tola or grams; cash and bank, savings set aside (incl. committee/BC), foreign currency, money lent, investments; stock for sale, property bought to resell; debts and credit purchases, this year's loan instalments, wages, bills/rent/taxes.
+  - **Prices:** fetched automatically, with their date, by `/api/metal-prices` from fawazahmed0/exchange-api (CC0, no key, updated daily: XAU and XAG in PKR per troy ounce, converted to tola and gram). Cached for an hour and shared by all visitors. This is the international market rate; on 14 Dec 2026 it was about 10% below the local rate TCF showed (gold Rs 33,134/g vs Rs 36,585/g), so the page says local rates are often higher and visitors can type their jeweller's rate. If the source is down, visitors type the price.
+  - **Needs scholar review:** the rules, the nisab choice and the field descriptions.
 
 ---
 

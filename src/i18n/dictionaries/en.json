@@ -500,5 +500,100 @@
     "searchPlaceholder": "Search: sleep, travel, forgiveness, or Arabic words…",
     "searchResults": "{n} duas found",
     "searchNone": "No duas match your search. Try another word."
+  },
+  "zakat": {
+    "title": "Zakat calculator",
+    "subtitle": "Work out the zakat due on your savings, gold, silver and business, in Pakistani rupees.",
+    "rupees": "Rs {n}",
+    "rs": "Rs",
+    "pricesTitle": "Today's gold and silver prices",
+    "pricesText": "Filled in with today's rates. The nisab and the value of your gold and silver depend on them.",
+    "goldPrice": "Gold price (24 karat)",
+    "silverPrice": "Silver price",
+    "perTola": "Per tola",
+    "referenceRate": "This is the international market rate; the local rate in Pakistan is often a little higher. If you know your jeweller's rate, you can type it instead.",
+    "useReference": "Use today's market rate",
+    "noReference": "Today's rates could not be loaded. Type today's price per tola; it is needed to work out the nisab.",
+    "metalsTitle": "Gold and silver",
+    "metalsText": "All the gold and silver you own, including jewellery, whether you wear it or not. Enter the total weight of each.",
+    "unitLabel": "Weight unit",
+    "tolaName": "Tola",
+    "gramName": "Grams",
+    "tola": "tola",
+    "gram": "g",
+    "silverWeight": "Silver",
+    "tolaNote": "1 tola = {g} grams. Jewellery is counted by its full weight at the 24 karat rate.",
+    "moneyTitle": "Cash and savings",
+    "moneyText": "Money you own today, wherever it is kept.",
+    "businessTitle": "Business",
+    "businessText": "Things you own in order to sell them.",
+    "liabilitiesTitle": "Debts due now",
+    "liabilitiesText": "Only what you must pay now, or within this year, is taken away from your wealth.",
+    "fields": {
+      "cash": {
+        "label": "Cash at home and in bank accounts",
+        "hint": "Current and savings accounts, and cash in hand."
+      },
+      "savings": {
+        "label": "Money saved for something",
+        "hint": "For example for Hajj, a wedding or a house, including committee (BC) money you have paid in."
+      },
+      "foreign": {
+        "label": "Foreign currency",
+        "hint": "Its value in rupees today."
+      },
+      "lent": {
+        "label": "Money you have lent",
+        "hint": "Loans you expect to be paid back."
+      },
+      "investments": {
+        "label": "Shares, funds and savings certificates",
+        "hint": "Today's value of shares, mutual funds, prize bonds and National Savings certificates."
+      },
+      "stock": {
+        "label": "Stock for sale",
+        "hint": "Goods in your shop or business, at the price you would sell them."
+      },
+      "resale": {
+        "label": "Property bought to sell",
+        "hint": "Plots, houses or other property bought in order to resell, at today's value. Not your home."
+      },
+      "debts": {
+        "label": "Debts and unpaid purchases",
+        "hint": "Money you have borrowed, and goods bought on credit, that must be paid now."
+      },
+      "instalments": {
+        "label": "Loan instalments due this year",
+        "hint": "For a long-term loan, only the instalments due in the coming year."
+      },
+      "wages": {
+        "label": "Wages owed",
+        "hint": "Pay you owe to employees."
+      },
+      "bills": {
+        "label": "Bills, rent and taxes due",
+        "hint": "Utility bills, rent and taxes that are due now."
+      }
+    },
+    "privacy": "Everything is worked out on your device. What you type is saved only in this browser.",
+    "clear": "Clear my figures",
+    "zakatDue": "Zakat due",
+    "resultDue": "Your wealth is above the nisab, so 2.5% of it is due once a lunar year has passed.",
+    "resultBelow": "Your wealth is below the nisab, so no zakat is due on it.",
+    "resultNeedPrices": "Enter today's gold and silver prices to work out the nisab.",
+    "resultEmpty": "Fill in what you own to see your zakat.",
+    "goldRow": "Gold ({n} tola)",
+    "silverRow": "Silver ({n} tola)",
+    "totalAssets": "Total wealth",
+    "minusLiabilities": "Debts due now",
+    "netWealth": "Zakatable wealth",
+    "nisabGold": "Nisab (gold)",
+    "nisabSilver": "Nisab (silver)",
+    "nisabGoldWhy": "Gold is the only thing you own that zakat is due on, so the gold nisab of {t} tola applies.",
+    "nisabSilverWhy": "With money, silver or business goods, the silver nisab of {t} tola applies, as most scholars in Pakistan advise.",
+    "hawl": "Zakat is due once your wealth has stayed at or above the nisab for a full lunar (Hijri) year. Work it out each year on the same Hijri date. Your home, car, household goods and clothes for personal use are not counted.",
+    "review": "These rules follow the Hanafi school, as is common in Pakistan. They are awaiting review by a scholar; for your own situation, please ask a scholar.",
+    "marketRate": "Market rate on {date}: gold {gold} per tola ({goldGram} per gram), silver {silver} per tola ({silverGram} per gram).",
+    "goldWeight": "Gold"
   }
 }

@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Tools built so far link to their page; the rest show "Coming soon". */
 const tools = [
   { key: "names", Icon: StarIcon, href: "/tools/names" },
-  { key: "zakat", Icon: CoinsIcon, href: null },
+  { key: "zakat", Icon: CoinsIcon, href: "/tools/zakat" },
 ] as const;
 
 export default async function ToolsPage() {
