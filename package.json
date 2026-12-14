@@ -9,6 +9,7 @@
     "start": "next start --port 3077",
     "lint": "eslint",
     "data:quran": "node scripts/import-quran.mjs",
+    "data:quran-urdu": "node scripts/import-urdu-jalandhry.mjs",
     "data:hadith": "node scripts/import-hadith.mjs",
     "data:quran-search": "node scripts/import-quran-search-text.mjs",
     "data:cities": "node scripts/import-cities.mjs",

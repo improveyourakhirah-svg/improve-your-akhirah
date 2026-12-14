@@ -123,6 +123,14 @@ export const NextIcon = (p: IconProps) => (
   </Base>
 );
 
+export const MoreIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+    <circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none" />
+  </Base>
+);
+
 export const HeadphonesIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M4 15v-3a8 8 0 0 1 16 0v3" />

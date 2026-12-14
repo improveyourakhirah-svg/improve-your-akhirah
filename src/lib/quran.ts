@@ -24,7 +24,6 @@ export type Verse = {
   ar: string;
   ur: string;
   en: string;
-  urNotes?: string;
   enNotes?: string;
 };
 

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
  * Writes translation footnotes to public/quran/notes/{ur,en}/NNN.json as { "<verse>": "<notes>" }.
- * The reader fetches these only when a reader opens "Footnotes", which keeps surah pages light
- * (Urdu footnotes are over half of the text). Runs automatically before `npm run build`.
+ * The reader fetches a surah's file the first time a footnote number is tapped, which keeps surah pages
+ * light. Only English has footnotes (the Urdu, Jalandhry, has none). Runs automatically before `npm run build`.
  */
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const SRC = path.join(process.cwd(), "src", "data", "quran", "surahs");
 const OUT = path.join(process.cwd(), "public", "quran", "notes");
-const LANGS = { ur: "urNotes", en: "enNotes" };
+const LANGS = { en: "enNotes" };
 
 for (const lang of Object.keys(LANGS)) await mkdir(path.join(OUT, lang), { recursive: true });
 

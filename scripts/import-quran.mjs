@@ -7,15 +7,18 @@
  *
  * Sources (licences in docs/SOURCES.md):
  *   - Surah list: Tanzil Quran Metadata v1.0, CC BY 3.0 (https://tanzil.net)
- *   - Arabic (Uthmani, Hafs) + translations: QuranEnc.com API
- *       urdu_junagarhi  (Muhammad Junagarhi, Rowwad Translation Center)
+ *   - Arabic (Uthmani, Hafs) + English: QuranEnc.com API
  *       english_saheeh  (Saheeh International, Noor International Center)
  *     QuranEnc terms: no modification, credit QuranEnc + publisher, show version, keep up to date.
+ *     (urdu_junagarhi is fetched only to cross-check the Arabic; its text is not kept.)
+ *   - Urdu: Fateh Muhammad Jalandhry via Tanzil.net (scripts/import-urdu-jalandhry.mjs), the translation
+ *     read in the Urdu audio, so text and audio match.
  *
  * Text is stored exactly as received. Re-run to update when QuranEnc publishes a new version.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { applyJalandhry } from "./import-urdu-jalandhry.mjs";
 
 const OUT = path.join(process.cwd(), "src", "data", "quran");
 const UA = "improve-your-akhirah-importer/0.1";
@@ -110,8 +113,7 @@ async function main() {
       const u = ur[i];
       if (Number(v.aya) !== i + 1 || Number(u.aya) !== i + 1) throw new Error(`Surah ${s.number}: verse order mismatch at ${i + 1}`);
       if (v.arabic_text !== u.arabic_text) throw new Error(`Surah ${s.number}:${i + 1}: Arabic text differs between translations`);
-      const verse = { n: i + 1, ar: v.arabic_text, ur: u.translation, en: v.translation };
-      if (u.footnotes) verse.urNotes = u.footnotes;
+      const verse = { n: i + 1, ar: v.arabic_text, ur: "", en: v.translation }; // ur: filled from Tanzil below
       if (v.footnotes) verse.enNotes = v.footnotes;
       return verse;
     });
@@ -136,6 +138,7 @@ async function main() {
       2,
     ),
   );
+  await applyJalandhry(UA);
   console.log("Done:", Object.values(versions).map((v) => `${v.key} v${v.version}`).join(", "));
 }
 

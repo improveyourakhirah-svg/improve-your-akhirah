@@ -17,6 +17,8 @@ export type ReaderPrefs = {
   follow: boolean;
   /** Translations read aloud after each Arabic verse (independent of which are shown). */
   listen: { ur: boolean; en: boolean };
+  /** Highlight each Arabic word as it is recited (when the recording has word timings). */
+  words: boolean;
 };
 
 export const SIZE_MIN = 0.8;
@@ -32,6 +34,7 @@ export function defaultPrefs(locale: string): ReaderPrefs {
     speed: 1,
     follow: true,
     listen: { ur: false, en: false },
+    words: true,
   };
 }
 

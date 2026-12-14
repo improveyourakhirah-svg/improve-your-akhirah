@@ -121,6 +121,18 @@ Planned to start once all daily tools ship. Nothing here is built yet unless it 
   - Licence: EveryAyah's terms are still an open question (SOURCES.md §7). Record whatever we use in SOURCES.md.
   - Settings: on/off and which languages, saved with the other reader preferences.
 
+### Reader clean-up (client request, 14 Dec 2026)
+Built 14 Dec 2026; functionality first, the full redesign comes later.
+- **Word highlighting:** the Arabic word being recited is highlighted (Quran Foundation timings, SOURCES.md §2). "Highlight each word" in the player options turns it off. Translations are highlighted as a whole (no word timings exist for them).
+- **Languages apart:** a hairline and a small label ("Urdu", "English") above each translation.
+- **Footnotes:** the inline "Footnotes" toggles are gone. Tapping a footnote number opens that one note: a small pop-up beside it on wider screens, a sheet from the bottom on phones.
+- **Fewer buttons:** each verse shows Bookmark, "⋯" (note, copy, share) and Play. The toolbar keeps Play, Show (Urdu/English) and Listen; "Go to verse" and text size moved behind "Aa".
+- Later: a side panel for tafsir.
+- **Urdu text now matches the Urdu audio (14 Dec 2026):** the reader shows Fateh Muhammad Jalandhry's translation (Tanzil.net), which Shamshad Ali Khan reads, instead of Junagarhi. Jalandhry has no footnotes, so the Urdu footnotes are gone; English footnotes stay.
+- **No long silences in translation audio:** each English and Urdu file is played from where the speech starts to where it ends.
+- **Word highlighting in translations too (14 Dec 2026):** the word being read is highlighted in Urdu and English as well as Arabic, inside the highlighted block. Translation recordings have no word timings, so they are estimated from the recording's pauses and the words' lengths (`src/lib/word-timing.ts`): close, re-synced at each pause, but it can be a word early or late in a long phrase (more often in Urdu, read with few pauses).
+- **Fixed:** the player sometimes jumped from one verse's translation straight to the next verse's Urdu, skipping its Arabic (the end of a translation file was acted on twice).
+
 ### Week 6: Stories + testing + launch (Phase 7)
 - Stories section with "pending scholar review" status; the first 5 drafts for the client's reviewer.
 - QA: 320px mobile, RTL/LTR, keyboard/contrast, Lighthouse, credits page.

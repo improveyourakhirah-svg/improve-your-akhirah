@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense, type CSSProperties } from "react";
-import { ArrowIcon, BookmarkIcon, CopyIcon, NoteIcon, PlayIcon, ShareIcon } from "@/components/icons";
+import { Fragment, Suspense, type CSSProperties } from "react";
+import { ArrowIcon, BookmarkIcon, CopyIcon, MoreIcon, NoteIcon, PlayIcon, ShareIcon } from "@/components/icons";
 import { InlineScript } from "@/components/inline-script";
 import { NoteSync } from "@/components/library/note-sync";
 import { ReadingSync } from "@/components/library/reading-sync";
+import { FootnotePopover } from "@/components/quran/footnote-popover";
 import { ReaderControls } from "@/components/quran/reader-controls";
 import { TranslationText } from "@/components/quran/translation-text";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
@@ -43,6 +44,20 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/quran/[sur
     title: `${meta.transliteration} · ${meta.nameArabic}`,
     description: `${dict.quran.title}: ${meta.transliteration} (${meta.meaningEn}), ${meta.ayahs}`,
   };
+}
+
+/**
+ * The verse's words, each in its own span so the player can highlight the word being recited
+ * (word N of the recording's timings = the Nth .w span). The ۞ section marker is not a word.
+ */
+function ArabicWords({ text }: { text: string }) {
+  const tokens = text.split(" ");
+  return tokens.map((t, i) => (
+    <Fragment key={i}>
+      {t === "۞" ? t : <span className="w">{t}</span>}
+      {i < tokens.length - 1 && " "}
+    </Fragment>
+  ));
 }
 
 function surahName(meta: SurahMeta, locale: string) {
@@ -166,6 +181,17 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
         locale={locale}
         labels={{ saved: dict.library.saved, removed: dict.library.removed, syncError: dict.library.syncError, limit: dict.library.limit }}
       />
+      <FootnotePopover
+        surah={n}
+        labels={{
+          footnote: q.footnote,
+          urdu: q.urdu,
+          english: q.english,
+          close: dict.notes.close,
+          loading: dict.player.loading,
+          notesError: q.notesError,
+        }}
+      />
       <NoteSync kind="quran" refPrefix={`${n}:`} idPrefix="v-" locale={locale} context={surahName(meta, locale)} labels={dict.notes} />
 
       <div
@@ -213,32 +239,28 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
                   </button>
                   <button
                     type="button"
-                    data-note={v.n}
-                    aria-haspopup="dialog"
-                    aria-label={fill(dict.notes.noteVerse, { n: formatNumber(locale, v.n) })}
-                    title={fill(dict.notes.noteVerse, { n: formatNumber(locale, v.n) })}
+                    popoverTarget={`vm-${v.n}`}
+                    aria-label={fill(q.moreActions, { n: formatNumber(locale, v.n) })}
+                    title={fill(q.moreActions, { n: formatNumber(locale, v.n) })}
                     className="verse-play"
                   >
-                    <NoteIcon className="size-4" />
+                    <MoreIcon className="size-4" />
                   </button>
-                  <button
-                    type="button"
-                    data-copy-verse={v.n}
-                    aria-label={fill(q.copyVerse, { n: formatNumber(locale, v.n) })}
-                    title={fill(q.copyVerse, { n: formatNumber(locale, v.n) })}
-                    className="verse-play"
-                  >
-                    <CopyIcon className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    data-share-verse={v.n}
-                    aria-label={fill(q.shareVerse, { n: formatNumber(locale, v.n) })}
-                    title={fill(q.shareVerse, { n: formatNumber(locale, v.n) })}
-                    className="verse-play"
-                  >
-                    <ShareIcon className="size-4" />
-                  </button>
+                  {/* Less-used actions; ReaderControls places this beside its button. */}
+                  <div id={`vm-${v.n}`} popover="auto" className="verse-menu">
+                    <button type="button" data-note={v.n} aria-haspopup="dialog">
+                      <NoteIcon className="size-4" />
+                      {fill(dict.notes.noteVerse, { n: formatNumber(locale, v.n) })}
+                    </button>
+                    <button type="button" data-copy-verse={v.n}>
+                      <CopyIcon className="size-4" />
+                      {fill(q.copyVerse, { n: formatNumber(locale, v.n) })}
+                    </button>
+                    <button type="button" data-share-verse={v.n}>
+                      <ShareIcon className="size-4" />
+                      {fill(q.shareVerse, { n: formatNumber(locale, v.n) })}
+                    </button>
+                  </div>
                   <button
                     type="button"
                     data-play-verse={v.n}
@@ -252,29 +274,23 @@ async function SurahContent({ params }: Pick<PageProps<"/[lang]/quran/[surah]">,
                 </div>
               </div>
               <p lang="ar" dir="rtl" className="quran-text mt-3">
-                {v.ar}
+                <ArabicWords text={v.ar} />
               </p>
               <div lang="ur" dir="rtl" className="tr tr-ur font-urdu">
+                <span lang={locale} dir={locale === "en" ? "ltr" : "rtl"} className="tr-label">
+                  {q.urdu}
+                </span>
                 <p>
-                  <TranslationText text={v.ur} />
+                  <TranslationText text={v.ur} footnoteLabel={q.footnote} />
                 </p>
-                {v.urNotes && (
-                  <details className="notes" data-notes-lang="ur" data-notes-verse={v.n}>
-                    <summary>{q.footnotes}</summary>
-                    <p className="notes-body whitespace-pre-line" />
-                  </details>
-                )}
               </div>
               <div lang="en" dir="ltr" className="tr tr-en font-sans">
+                <span lang={locale} dir={locale === "en" ? "ltr" : "rtl"} className="tr-label">
+                  {q.english}
+                </span>
                 <p>
-                  <TranslationText text={v.en} />
+                  <TranslationText text={v.en} footnoteLabel={q.footnote} />
                 </p>
-                {v.enNotes && (
-                  <details className="notes" data-notes-lang="en" data-notes-verse={v.n}>
-                    <summary>{q.footnotes}</summary>
-                    <p className="notes-body whitespace-pre-line" />
-                  </details>
-                )}
               </div>
               <div data-note-slot={v.n} />
             </li>

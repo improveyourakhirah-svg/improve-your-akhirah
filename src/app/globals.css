@@ -568,7 +568,7 @@ html[lang="ur"] body {
   /* On phones the reading toolbar wraps to more rows; keep a jumped-to verse clear of it. */
   @media (max-width: 40rem) {
     .verse {
-      scroll-margin-top: 14rem;
+      scroll-margin-top: 12rem;
     }
   }
   .verse[data-active] {
@@ -665,9 +665,34 @@ html[lang="ur"] body {
     }
   }
 
+  /* Each translation under the Arabic: a hairline, then a small label naming the language. */
   .tr {
-    margin-top: 0.9rem;
+    margin-top: 1rem;
+    border-top: 1px solid color-mix(in oklab, var(--line) 75%, transparent);
+    padding-top: 0.75rem;
     color: var(--muted);
+  }
+  .tr-label {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  html[lang="ur"] .tr-label {
+    font-family: var(--font-urdu);
+    font-size: 0.8rem;
+    letter-spacing: 0;
+    line-height: 2;
+  }
+  html[lang="ar"] .tr-label {
+    font-family: var(--font-arabic);
+    font-size: 0.8rem;
+    letter-spacing: 0;
   }
   .tr-ur {
     font-size: 1.15rem;
@@ -682,35 +707,171 @@ html[lang="ur"] body {
     display: none;
   }
 
+  /* Footnote marker. As a button (Quran reader) its tap area is grown to about 44px without moving text. */
   .fn-ref {
+    position: relative;
     margin-inline: 0.1em;
+    padding: 0;
+    border: 0;
+    background: none;
+    vertical-align: super;
     font-family: var(--font-sans);
     font-size: 0.65em;
     font-weight: 700;
+    line-height: 1;
     color: var(--color-gold-700);
   }
   [data-theme="dark"] .fn-ref {
     color: var(--color-gold-300);
   }
-  .notes {
-    margin-top: 0.4rem;
-    font-size: 0.85em;
-  }
-  .notes > summary {
-    display: inline-flex;
-    min-height: 2.75rem;
+  button.fn-ref {
     cursor: pointer;
+    border-radius: 0.35em;
+    padding-inline: 0.2em;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+  }
+  button.fn-ref::before {
+    content: "";
+    position: absolute;
+    inset: -1.1em -0.9em;
+  }
+  button.fn-ref:hover,
+  button.fn-ref[aria-expanded="true"] {
+    background: color-mix(in oklab, var(--color-gold-300) 35%, transparent);
+  }
+  button.fn-ref:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* The word being said: Arabic (from the recording's word timings) and translations (estimated). */
+  .tr .w {
+    border-radius: 0.3em;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  .tr .w[data-word] {
+    background: color-mix(in oklab, var(--color-gold-300) 60%, transparent);
+    box-shadow: 0 0 0 0.12em color-mix(in oklab, var(--color-gold-300) 60%, transparent);
+    color: var(--color-brand-900);
+  }
+  [data-theme="dark"] .tr .w[data-word] {
+    background: color-mix(in oklab, var(--color-gold-400) 35%, transparent);
+    box-shadow: 0 0 0 0.12em color-mix(in oklab, var(--color-gold-400) 35%, transparent);
+    color: var(--color-cream-100);
+  }
+  .quran-text .w {
+    border-radius: 0.4em;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  .quran-text .w[data-word] {
+    background: color-mix(in oklab, var(--color-gold-300) 55%, transparent);
+    box-shadow: 0 0 0 0.12em color-mix(in oklab, var(--color-gold-300) 55%, transparent);
+    color: var(--color-brand-900);
+  }
+  [data-theme="dark"] .quran-text .w[data-word] {
+    background: color-mix(in oklab, var(--color-gold-400) 35%, transparent);
+    box-shadow: 0 0 0 0.12em color-mix(in oklab, var(--color-gold-400) 35%, transparent);
+    color: var(--color-cream-100);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tr .w,
+    .quran-text .w {
+      transition: none;
+    }
+  }
+
+  /* Small pop-ups opened from a button: each verse's "⋯" menu and the reading settings.
+     Placed beside their button by placePopover(). */
+  .verse-menu,
+  .reader-pop {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface-raised);
+    color: var(--ink);
+    box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.5);
+  }
+  .verse-menu {
+    min-width: 13rem;
+    padding: 0.35rem;
+  }
+  .verse-menu > button {
+    display: flex;
+    width: 100%;
+    min-height: 2.75rem;
     align-items: center;
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    font-weight: 700;
+    gap: 0.75rem;
+    border-radius: 0.65rem;
+    padding-inline: 0.75rem;
+    text-align: start;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .verse-menu > button > svg {
     color: var(--accent);
   }
-  html[lang="ur"] .notes > summary {
-    font-family: var(--font-urdu);
+  .verse-menu > button:hover,
+  .verse-menu > button:focus-visible {
+    background: color-mix(in oklab, var(--color-gold-300) 25%, transparent);
+    outline: none;
   }
-  html[lang="ar"] .notes > summary {
-    font-family: var(--font-arabic);
+  /* The verse has a note: mark the menu's note item like the gold note button. */
+  .verse-menu > button[data-has-note="true"] > svg {
+    color: var(--color-gold-600);
+  }
+  .reader-pop {
+    display: none;
+    padding: 0.75rem;
+  }
+  .reader-pop:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* Footnote pop-up: a sheet from the bottom on phones, a small card beside the marker from 640px. */
+  .fn-pop {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 60vh;
+    overflow: auto;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 1.25rem 1.25rem 0 0;
+    padding: 0.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    background: var(--surface-raised);
+    color: var(--ink);
+    box-shadow: 0 -20px 50px -20px rgb(0 0 0 / 0.45);
+  }
+  .fn-pop:focus {
+    outline: none;
+  }
+  .fn-pop::backdrop {
+    background: rgb(0 0 0 / 0.25);
+  }
+  @media (min-width: 640px) {
+    .fn-pop {
+      inset: auto;
+      width: min(24rem, calc(100vw - 1.5rem));
+      max-height: min(22rem, 60vh);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 0.25rem 1.1rem 1rem;
+      box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.5);
+    }
+    .fn-pop::backdrop {
+      background: transparent;
+    }
   }
 
   /* Small round play button beside each verse */

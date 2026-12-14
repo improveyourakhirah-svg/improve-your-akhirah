@@ -17,7 +17,8 @@ Legend:
 |---|---|---|---|
 | Arabic text, Uthmani | Tanzil Uthmani text | Quran Foundation API | Self-host |
 | Arabic text, IndoPak | Quran Foundation API (`text_indopak`) | QUL IndoPak script download | Live (cached ≤ 7 days) |
-| Urdu + English translations | QuranEnc | Quran Foundation API; Tanzil (⚠ non-commercial) | Self-host |
+| Urdu translation | **Tanzil: Jalandhry** (⚠ non-commercial; matches the Urdu audio) | QuranEnc Junagarhi | Self-host |
+| English translation | QuranEnc: Saheeh International | Quran Foundation API | Self-host |
 | Word-by-word + transliteration | Quran Foundation API | QUL word-by-word | Live (cached ≤ 7 days) |
 | Tafsir | Quran Foundation API | QuranEnc (As-Saadi Urdu, unverified) | Live (cached ≤ 7 days) |
 | Mushaf page view | Quran Foundation page fonts + layout | QUL mushaf layouts + fonts | Bundle (allowed, see terms) |
@@ -48,7 +49,9 @@ Legend:
 - **URL:** https://tanzil.net/trans/
 - **Covers:** 100+ translations in about 50 languages, including Urdu (e.g. Jalandhry, Junagarhi) and English (Sahih International, Pickthall, Yusuf Ali). Also English transliteration.
 - **Licence:** *"The translations provided at this page are for non-commercial purposes only."* Commercial use needs *"necessary permission from the translator or the publisher."* A site using more than three translations must link back to the page.
-- **Mode:** self-host. **Backup only**, because it would block a later commercial switch.
+- **Mode:** self-host.
+- **In use (14 Dec 2026):** **Fateh Muhammad Jalandhry (`ur.jalandhry`, last updated 24 Dec 2010)** is the reader's Urdu translation, replacing QuranEnc's Junagarhi. Reason: the Urdu audio (Shamshad Ali Khan, §2) reads Jalandhry, and the client wants the text on screen to match what is heard exactly. Stored verbatim in the surah files by `scripts/import-urdu-jalandhry.mjs` (`npm run data:quran-urdu`, also run by `npm run data:quran`). Credited with "via Tanzil.net" on the reader and search pages. Jalandhry has no footnotes, so the Urdu footnotes (Junagarhi's) were removed.
+- ⚠ **If the site ever becomes commercial**, this needs permission from the translation's rights holder, or a switch back to a translation whose licence allows it (and a matching recording).
 
 ### 1.3 QuranEnc (recommended: Urdu and English translations)
 - **URL:** https://quranenc.com · API: https://quranenc.com/en/home/api/
@@ -128,9 +131,17 @@ Legend:
 
 **Translation audio (built 14 Dec 2026):** with Urdu and/or English chosen under "Listen" in the reading toolbar, the reader plays each verse's Arabic, then those translations in on-screen order (Urdu, then English). Files are streamed from EveryAyah, one per verse (`SSSVVV.mp3`); set in `src/lib/translation-audio.ts`.
 - **English:** `English/Sahih_Intnl_Ibrahim_Walk_192kbps`, Saheeh International (the text we show), read by Ibrahim Walk. Translation only (Ayat al-Kursi is about 41 s).
-- **Urdu:** `translations/urdu_shamshad_ali_khan_46kbps`, read by Shamshad Ali Khan. Translation only (Ayat al-Kursi is about 56 s). EveryAyah doesn't say which Urdu translation he reads, and it is **not** the Junagarhi text we show; the player's settings say so. No Junagarhi recording was found.
+- **Urdu:** `translations/urdu_shamshad_ali_khan_46kbps`, read by Shamshad Ali Khan. Translation only (Ayat al-Kursi is about 56 s). EveryAyah doesn't name the translation; it is **Fateh Muhammad Jalandhry's**, which is now the text we show (§1.2). Evidence (14 Dec 2026): an Audible listing pairs his voice with Jalandhry's translation, and across 8 Urdu translations on Tanzil, the length of each verse's recording follows Jalandhry's text most closely (correlation 0.990 in Al-Baqarah 1–80 and 0.956 in Ya-Sin, against 0.83–0.96 for the others). To be confirmed by ear by the client.
+- **Word timings:** none exist for these recordings; the reader estimates them from the pauses it finds in each file (`src/lib/word-timing.ts`).
+- **Silences:** most English files start with 0.5–2 s of silence, and some files in both languages end with up to 0.6 s. `src/lib/trim-audio.ts` fetches each file (EveryAyah allows cross-origin reads), finds where the speech starts and ends (sound above -35 dB for at least 100 ms), and plays only that part, keeping 0.08 s before and 0.2 s after.
 - **Not used:** `translations/urdu_farhat_hashmi`, a slow word-for-word lesson (the Bismillah alone is about 2 minutes).
 - **Licence:** EveryAyah publishes no terms (checked 14 Dec 2026; the only contact is https://quran.zendesk.com/hc/en-us). Open question 4 in §7 covers these recordings too. Credit both readers on the credits page.
+
+**Word highlighting (built 14 Dec 2026):** the reader plays each reciter's Quran Foundation chapter recording (`/chapter_recitations/{id}/{surah}?segments=true`, ids in `src/lib/reciters.ts`) and highlights the Arabic word being recited.
+- Fetched on our server by `/api/quran/timings/[reciter]/[surah]` with the production keys, cached with `cacheLife("days")` (expires after 7 days, their limit), never written to the repo.
+- Word N of the timings is the Nth word of our Arabic text (QuranEnc Uthmani; the ۞ marker is not a word). Checked on several surahs and reciters: they agree except 2:181 and 36:22, where the counts differ; such verses get verse highlighting only.
+- If the timings or the recording can't be loaded, the player falls back to EveryAyah verse files (no word highlighting). The Bismillah and the translations always come from EveryAyah.
+- Audio files are served from download.quranicaudio.com (the URLs Quran Foundation returns). Credit Quran Foundation and each reciter.
 
 **Highlighting method:** use Quran Foundation timings. As a fallback, play EveryAyah's one-file-per-verse audio, where the verse being played *is* the verse to highlight. **Repeat/memorise** works with either: loop a verse or a verse range N times.
 
@@ -289,5 +300,5 @@ The site must have a "Sources & Credits" page listing:
 1. QuranEnc: is commercial use allowed? (email them)
 2. Tarteel / QUL: what licence applies to the downloads?
 3. Hadith English/Urdu translations: who holds the rights (e.g. Darussalam)?
-4. EveryAyah: are there any terms of use? (This covers the Arabic recitations and the English and Urdu translation recordings.) Which Urdu translation does Shamshad Ali Khan read?
+4. EveryAyah: are there any terms of use? (This covers the Arabic recitations and the English and Urdu translation recordings.) (Shamshad Ali Khan reads Jalandhry: see §2.)
 5. Sunnah.com API: what are the key terms (the page blocked automated reading)?

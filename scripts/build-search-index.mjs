@@ -43,7 +43,7 @@ if (ar.length !== 6236 || ur.length !== 6236 || en.length !== 6236) {
 
 const files = {
   ar: { source: "Tanzil Quran Text (Simple Clean), https://tanzil.net", notice, verses: ar },
-  ur: { source: "Muhammad Junagarhi, Urdu translation, via QuranEnc.com", verses: ur },
+  ur: { source: "Fateh Muhammad Jalandhry, Urdu translation, via Tanzil.net", verses: ur },
   en: { source: "Saheeh International, English translation, via QuranEnc.com", verses: en },
 };
 for (const [lang, data] of Object.entries(files)) {
