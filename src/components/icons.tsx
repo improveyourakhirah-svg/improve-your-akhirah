@@ -123,6 +123,14 @@ export const NextIcon = (p: IconProps) => (
   </Base>
 );
 
+export const HeadphonesIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+    <rect x="3.5" y="14" width="4" height="6" rx="1.5" />
+    <rect x="16.5" y="14" width="4" height="6" rx="1.5" />
+  </Base>
+);
+
 export const SlidersIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />

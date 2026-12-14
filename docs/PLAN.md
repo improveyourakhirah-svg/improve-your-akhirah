@@ -114,7 +114,8 @@ Planned to start once all daily tools ship. Nothing here is built yet unless it 
   - To add: also play it when starting at verse 1 from that verse's own play button.
   - Also when playback continues into the next surah; the player stops at the end of a surah today.
   - Confirm with the client exactly when they expect it.
-- **Listen to the translation:** after each Arabic verse, play the translations the reader has switched on: Arabic, then English, then Urdu. Highlight each part as it plays.
+- **Listen to the translation:** after each Arabic verse, play the translations the reader has switched on. Highlight each part as it plays.
+  - **Built (14 Dec 2026):** a "Listen" group in the reading toolbar with Urdu and English toggles (either, both or neither; off by default, saved with the reader preferences). Turning one on also shows that translation's text. Order: Arabic, then Urdu, then English, the order they appear on screen. "Repeat" repeats the Arabic only; the translations follow once. The Bismillah has no translation audio. Sources: SOURCES.md §2.
   - Candidate source: EveryAyah's translation recordings. These include English read by Ibrahim Walk (Saheeh International, the same text we show) and Urdu recordings. Verify each before use.
   - The Urdu voice must read the translation we show (Junagarhi). If no Junagarhi recording exists, either find another, or label the audio clearly as a different translation.
   - Licence: EveryAyah's terms are still an open question (SOURCES.md §7). Record whatever we use in SOURCES.md.

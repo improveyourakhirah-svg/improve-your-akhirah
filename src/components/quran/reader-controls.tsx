@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { CloseIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon, SlidersIcon } from "@/components/icons";
+import { CloseIcon, HeadphonesIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon, SlidersIcon } from "@/components/icons";
 import { fill, formatNumber } from "@/lib/format";
 import {
   applyPrefsToReader,
@@ -15,6 +15,7 @@ import {
   type ReaderPrefs,
 } from "@/lib/reader-prefs";
 import { reciters, verseAudioUrl } from "@/lib/reciters";
+import { TRANSLATION_ORDER, translationAudioUrl, translationVoices, type TranslationLang } from "@/lib/translation-audio";
 
 export type ReaderLabels = {
   translations: string;
@@ -46,7 +47,13 @@ export type ReaderLabels = {
   error: string;
   options: string;
   bismillah: string;
+  listen: string;
+  listenTranslations: string;
+  listenHint: string;
 };
+
+/** What is playing within a verse: the Arabic recitation or one of the translations. */
+type Part = "ar" | TranslationLang;
 
 const REPEAT_OPTIONS = [1, 2, 3, 5, 10, 0];
 const SPEED_OPTIONS = [0.75, 1, 1.25, 1.5];
@@ -55,7 +62,8 @@ const SPEED_OPTIONS = [0.75, 1, 1.25, 1.5];
  * Sticky reading toolbar (translations, text size, play) plus the floating audio player.
  * Verses are server-rendered; this component drives them through the DOM:
  * it toggles data attributes on #reader, listens for clicks on [data-play-verse],
- * and marks the playing verse with data-active.
+ * marks the playing verse with data-active and the part being read (Arabic, Urdu
+ * or English) with data-speaking.
  */
 export function ReaderControls({
   locale,
@@ -99,17 +107,20 @@ export function ReaderControls({
   const preloadRef = useRef<HTMLAudioElement | null>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
   const verseRef = useRef(0);
+  const partRef = useRef<Part>("ar");
   const playsLeft = useRef(1);
   const playingRef = useRef(false);
 
   const [active, setActive] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [verse, setVerse] = useState(0);
+  const [part, setPart] = useState<Part>("ar");
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [showOptions, setShowOptions] = useState(false);
   const optionsId = useId();
   const goId = useId();
   const goInputRef = useRef<HTMLInputElement>(null);
+  const listenLabelId = useId();
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -190,34 +201,59 @@ export function ReaderControls({
   }, [locale, surah, surahName, shareTextFor, labels.copied, labels.linkCopied, labels.copyFailed]);
 
   const srcFor = useCallback(
-    (n: number, reciter: string) => (n === 0 ? verseAudioUrl(reciter, 1, 1) : verseAudioUrl(reciter, surah, n)),
+    (n: number, part: Part, reciter: string) => {
+      if (part !== "ar") return translationAudioUrl(part, surah, n);
+      return n === 0 ? verseAudioUrl(reciter, 1, 1) : verseAudioUrl(reciter, surah, n);
+    },
     [surah],
   );
 
+  /**
+   * What plays after this part: the translations chosen under "Listen" (in on-screen order),
+   * then the next verse's Arabic. Null at the end of the surah.
+   * The Bismillah has no translation audio.
+   */
+  const nextAfter = useCallback(
+    (n: number, part: Part): { n: number; part: Part } | null => {
+      const p = prefsRef.current;
+      if (n > 0) {
+        const from = part === "ar" ? 0 : TRANSLATION_ORDER.indexOf(part) + 1;
+        const lang = TRANSLATION_ORDER.slice(from).find((l) => p.listen[l]);
+        if (lang) return { n, part: lang };
+      }
+      return n < totalVerses ? { n: n + 1, part: "ar" } : null;
+    },
+    [totalVerses],
+  );
+
   const start = useCallback(
-    (n: number) => {
+    (n: number, part: Part = "ar") => {
       const audio = audioRef.current;
       if (!audio) return;
       const p = prefsRef.current;
       verseRef.current = n;
-      playsLeft.current = n === 0 ? 1 : p.repeat === 0 ? Infinity : p.repeat;
+      partRef.current = part;
+      // Repeat applies to the Arabic (for memorising); translations are read once, after it.
+      playsLeft.current = part !== "ar" || n === 0 ? 1 : p.repeat === 0 ? Infinity : p.repeat;
       setActive(true);
       setVerse(n);
+      setPart(part);
       setStatus("loading");
-      audio.src = srcFor(n, p.reciter);
+      audio.src = srcFor(n, part, p.reciter);
       audio.playbackRate = p.speed;
       audio.play().catch((err: unknown) => {
         // AbortError just means another verse was requested before this one started.
         if (!(err instanceof DOMException && err.name === "AbortError")) setStatus("error");
       });
-      // Warm up the next verse so playback flows without a gap.
-      if (n < totalVerses) {
+      // Warm up what plays next so playback flows without a gap.
+      const next = nextAfter(n, part);
+      if (next) {
         preloadRef.current ??= new Audio();
         preloadRef.current.preload = "auto";
-        preloadRef.current.src = srcFor(n + 1, p.reciter);
+        preloadRef.current.src = srcFor(next.n, next.part, p.reciter);
       }
     },
-    [srcFor, totalVerses],
+    [srcFor, nextAfter],
   );
 
   const firstVerse = hasBismillah ? 0 : 1;
@@ -245,11 +281,19 @@ export function ReaderControls({
     if (playsLeft.current > 0) {
       audio.currentTime = 0;
       audio.play().catch(() => setStatus("error"));
-    } else if (verseRef.current < totalVerses) {
-      start(verseRef.current + 1);
-    } else {
-      setPlaying(false);
+      return;
     }
+    const next = nextAfter(verseRef.current, partRef.current);
+    if (next) start(next.n, next.part);
+    else setPlaying(false);
+  }
+
+  function onError() {
+    if (!active) return;
+    // A missing translation file shouldn't stop the surah: move on to what comes next.
+    const next = partRef.current !== "ar" ? nextAfter(verseRef.current, partRef.current) : null;
+    if (next) start(next.n, next.part);
+    else setStatus("error");
   }
 
   function close() {
@@ -257,6 +301,7 @@ export function ReaderControls({
     setActive(false);
     setShowOptions(false);
     document.querySelectorAll("#reader [data-active]").forEach((el) => el.removeAttribute("data-active"));
+    document.querySelectorAll("#reader [data-speaking]").forEach((el) => el.removeAttribute("data-speaking"));
   }
 
   // Clicks on the play buttons rendered next to each verse.
@@ -324,6 +369,15 @@ export function ReaderControls({
     }
   }, [verse, active]);
 
+  // Within the playing verse, mark the part being read (Arabic, Urdu or English).
+  // Only when translations are read aloud: otherwise the verse highlight says it all.
+  useEffect(() => {
+    document.querySelectorAll("#reader [data-speaking]").forEach((el) => el.removeAttribute("data-speaking"));
+    if (!active || !(prefs.listen.ur || prefs.listen.en)) return;
+    const target = document.getElementById(`v-${verse}`)?.querySelector(part === "ar" ? ".quran-text" : `.tr-${part}`);
+    target?.setAttribute("data-speaking", "true");
+  }, [verse, part, active, prefs.listen.ur, prefs.listen.en]);
+
   // Reflect playing state on the per-verse buttons (aria-pressed) for screen readers and styling.
   useEffect(() => {
     playingRef.current = playing;
@@ -340,9 +394,10 @@ export function ReaderControls({
   useEffect(() => {
     if (!active || !("mediaSession" in navigator)) return;
     const reciter = reciters.find((r) => r.id === prefs.reciter) ?? reciters[0];
+    const partName = part === "ur" ? ` · ${labels.urdu}` : part === "en" ? ` · ${labels.english}` : "";
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: verse === 0 ? `${surahName} · ${labels.bismillah}` : `${surahName} · ${verse}`,
-      artist: locale === "en" ? reciter.name : reciter.nameAr,
+      title: verse === 0 ? `${surahName} · ${labels.bismillah}` : `${surahName} · ${verse}${partName}`,
+      artist: part === "ar" ? (locale === "en" ? reciter.name : reciter.nameAr) : translationVoices[part].name,
       album: "Improve Your Akhirah",
       artwork: [{ src: "/brand/logo-512.png", sizes: "512x512", type: "image/png" }],
     });
@@ -350,7 +405,7 @@ export function ReaderControls({
     navigator.mediaSession.setActionHandler("pause", () => audioRef.current?.pause());
     navigator.mediaSession.setActionHandler("previoustrack", () => step(-1));
     navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
-  }, [active, verse, prefs.reciter, surahName, labels.bismillah, locale, step]);
+  }, [active, verse, part, prefs.reciter, surahName, labels.bismillah, labels.urdu, labels.english, locale, step]);
 
   // Stop audio when leaving the page.
   useEffect(() => {
@@ -359,8 +414,13 @@ export function ReaderControls({
   }, []);
 
   const verseText = verse === 0 ? labels.bismillah : formatNumber(locale, verse);
+  const partText = part === "ur" ? ` · ${labels.urdu}` : part === "en" ? ` · ${labels.english}` : "";
   const statusText =
-    status === "error" ? labels.error : status === "loading" ? labels.loading : fill(labels.nowPlaying, { surah: surahName, n: verseText });
+    status === "error"
+      ? labels.error
+      : status === "loading"
+        ? labels.loading
+        : fill(labels.nowPlaying, { surah: surahName, n: verseText }) + partText;
 
   return (
     <>
@@ -399,7 +459,7 @@ export function ReaderControls({
             </button>
           </form>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div role="group" aria-label={labels.translations} className="flex gap-1">
               {(["ur", "en"] as const).map((lang) => (
                 <button
@@ -412,6 +472,32 @@ export function ReaderControls({
                   {lang === "ur" ? labels.urdu : labels.english}
                 </button>
               ))}
+            </div>
+            <div role="group" aria-labelledby={listenLabelId} className="flex items-center gap-1">
+              <span id={listenLabelId} className="flex items-center gap-1 pe-1 text-xs font-semibold text-muted">
+                <HeadphonesIcon className="size-4" />
+                <span>{labels.listen}</span>
+                <span className="sr-only">{labels.listenTranslations}</span>
+              </span>
+              {(["ur", "en"] as const).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  aria-pressed={prefs.listen[lang]}
+                  aria-describedby={`${listenLabelId}-hint`}
+                  onClick={() => {
+                    const on = !prefs.listen[lang];
+                    // Show the text being read, so it can be highlighted as it plays.
+                    update({ listen: { ...prefs.listen, [lang]: on }, ...(on ? { tr: { ...prefs.tr, [lang]: true } } : {}) });
+                  }}
+                  className="chip"
+                >
+                  {lang === "ur" ? labels.urdu : labels.english}
+                </button>
+              ))}
+              <span id={`${listenLabelId}-hint`} className="sr-only">
+                {labels.listenHint}
+              </span>
             </div>
             <div role="group" aria-label={labels.textSize} className="flex gap-1">
               <button
@@ -450,7 +536,7 @@ export function ReaderControls({
         onPause={() => setPlaying(false)}
         onPlaying={() => setStatus("idle")}
         onWaiting={() => setStatus("loading")}
-        onError={() => active && setStatus("error")}
+        onError={onError}
         onEnded={onEnded}
         onTimeUpdate={(e) => {
           const a = e.currentTarget;
@@ -491,7 +577,7 @@ export function ReaderControls({
                     value={prefs.reciter}
                     onChange={(e) => {
                       update({ reciter: e.target.value });
-                      if (active) start(verseRef.current);
+                      if (active) start(verseRef.current, partRef.current);
                     }}
                     className="player-select"
                   >
@@ -509,7 +595,7 @@ export function ReaderControls({
                     onChange={(e) => {
                       const repeat = Number(e.target.value);
                       update({ repeat });
-                      playsLeft.current = repeat === 0 ? Infinity : repeat;
+                      if (partRef.current === "ar") playsLeft.current = repeat === 0 ? Infinity : repeat;
                     }}
                     className="player-select"
                   >
@@ -543,6 +629,10 @@ export function ReaderControls({
                   />
                   {labels.follow}
                 </label>
+                <p className="flex gap-2 text-xs leading-relaxed text-cream-100/70 sm:col-span-3">
+                  <HeadphonesIcon className="mt-0.5 size-4 shrink-0" />
+                  {labels.listenHint}
+                </p>
               </div>
             )}
 

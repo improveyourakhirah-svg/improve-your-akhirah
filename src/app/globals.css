@@ -565,12 +565,29 @@ html[lang="ur"] body {
       background-color 0.5s,
       box-shadow 0.5s;
   }
+  /* On phones the reading toolbar wraps to more rows; keep a jumped-to verse clear of it. */
+  @media (max-width: 40rem) {
+    .verse {
+      scroll-margin-top: 14rem;
+    }
+  }
   .verse[data-active] {
     border-bottom-color: transparent;
     background: linear-gradient(135deg, rgb(217 196 143 / 0.18), rgb(63 176 170 / 0.08));
     box-shadow:
       inset 0 0 0 1px rgb(217 196 143 / 0.45),
       0 18px 40px -26px rgb(10 68 68 / 0.5);
+  }
+  /* With "Listen to translations" on: the part of the verse being read (Arabic, Urdu or English).
+     The spread shadow pads the tint without moving the text. */
+  .verse [data-speaking] {
+    border-radius: 0.75rem;
+    background: rgb(217 196 143 / 0.22);
+    box-shadow: 0 0 0 0.5rem rgb(217 196 143 / 0.22);
+    color: var(--ink);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s;
   }
   /* Zakat calculator: the result panel, dark teal so the gold amount has the contrast it needs. */
   .zakat-result {

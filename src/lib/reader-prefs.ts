@@ -15,6 +15,8 @@ export type ReaderPrefs = {
   repeat: number;
   speed: number;
   follow: boolean;
+  /** Translations read aloud after each Arabic verse (independent of which are shown). */
+  listen: { ur: boolean; en: boolean };
 };
 
 export const SIZE_MIN = 0.8;
@@ -29,6 +31,7 @@ export function defaultPrefs(locale: string): ReaderPrefs {
     repeat: 1,
     speed: 1,
     follow: true,
+    listen: { ur: false, en: false },
   };
 }
 
@@ -60,7 +63,8 @@ export function parsePrefs(raw: string | null, locale: string): ReaderPrefs {
   if (!raw) return base;
   try {
     const saved = JSON.parse(raw) as Partial<ReaderPrefs>;
-    return { ...base, ...saved, tr: { ...base.tr, ...saved.tr } };
+    const listen = typeof saved.listen === "object" && saved.listen ? { ...base.listen, ...saved.listen } : base.listen;
+    return { ...base, ...saved, tr: { ...base.tr, ...saved.tr }, listen };
   } catch {
     return base;
   }

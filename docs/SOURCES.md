@@ -126,6 +126,12 @@ Legend:
 | **AlQuran Cloud / Islamic Network CDN** (backup) https://alquran.cloud/cdn | Verse MP3s at 32–192 kbps for ~15 reciters | Personal/educational use; reciters may ask commercial products to remove | ⚠ | None | Stream |
 | **MP3Quran** https://mp3quran.net/api | Large reciter list (full surahs) | API page is a bare file index; **no terms found** | ⚠ unclear | None | Not recommended until terms are found |
 
+**Translation audio (built 14 Dec 2026):** with Urdu and/or English chosen under "Listen" in the reading toolbar, the reader plays each verse's Arabic, then those translations in on-screen order (Urdu, then English). Files are streamed from EveryAyah, one per verse (`SSSVVV.mp3`); set in `src/lib/translation-audio.ts`.
+- **English:** `English/Sahih_Intnl_Ibrahim_Walk_192kbps`, Saheeh International (the text we show), read by Ibrahim Walk. Translation only (Ayat al-Kursi is about 41 s).
+- **Urdu:** `translations/urdu_shamshad_ali_khan_46kbps`, read by Shamshad Ali Khan. Translation only (Ayat al-Kursi is about 56 s). EveryAyah doesn't say which Urdu translation he reads, and it is **not** the Junagarhi text we show; the player's settings say so. No Junagarhi recording was found.
+- **Not used:** `translations/urdu_farhat_hashmi`, a slow word-for-word lesson (the Bismillah alone is about 2 minutes).
+- **Licence:** EveryAyah publishes no terms (checked 14 Dec 2026; the only contact is https://quran.zendesk.com/hc/en-us). Open question 4 in §7 covers these recordings too. Credit both readers on the credits page.
+
 **Highlighting method:** use Quran Foundation timings. As a fallback, play EveryAyah's one-file-per-verse audio, where the verse being played *is* the verse to highlight. **Repeat/memorise** works with either: loop a verse or a verse range N times.
 
 ---
@@ -283,5 +289,5 @@ The site must have a "Sources & Credits" page listing:
 1. QuranEnc: is commercial use allowed? (email them)
 2. Tarteel / QUL: what licence applies to the downloads?
 3. Hadith English/Urdu translations: who holds the rights (e.g. Darussalam)?
-4. EveryAyah: are there any terms of use?
+4. EveryAyah: are there any terms of use? (This covers the Arabic recitations and the English and Urdu translation recordings.) Which Urdu translation does Shamshad Ali Khan read?
 5. Sunnah.com API: what are the key terms (the page blocked automated reading)?

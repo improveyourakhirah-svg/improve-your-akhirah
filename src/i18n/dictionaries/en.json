@@ -138,7 +138,10 @@
     "loading": "Loading…",
     "error": "This verse's audio could not be loaded. Check your connection and try again.",
     "options": "Player options",
-    "bismillah": "Bismillah"
+    "bismillah": "Bismillah",
+    "listen": "Listen",
+    "listenTranslations": "Listen to translations",
+    "listenHint": "Choose Urdu, English or both under “Listen” to hear them after each Arabic verse, Urdu first. English is Saheeh International (the text shown), read by Ibrahim Walk. Urdu is read by Shamshad Ali Khan and may not match the Junagarhi translation shown word for word."
   },
   "hadith": {
     "title": "Hadith",
