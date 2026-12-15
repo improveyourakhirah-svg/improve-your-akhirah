@@ -15,7 +15,8 @@
     "search": "Search",
     "prayerTimes": "Prayer times",
     "duas": "Duas & Azkar",
-    "tools": "Daily tools",
+    "names": "99 Names",
+    "zakat": "Zakat",
     "sources": "Sources & credits",
     "menu": "Open menu",
     "closeMenu": "Close menu"
@@ -54,9 +55,13 @@
         "title": "Duas & Azkar",
         "text": "Morning and evening azkar and everyday duas, with their references."
       },
-      "tools": {
-        "title": "Daily tools",
-        "text": "99 Names of Allah and Zakat calculator."
+      "names": {
+        "title": "99 Names of Allah",
+        "text": "The Beautiful Names with their meanings."
+      },
+      "zakat": {
+        "title": "Zakat calculator",
+        "text": "Work out the zakat due on your savings, gold and silver."
       }
     },
     "available": "Available"
@@ -238,7 +243,7 @@
         "playAll": "Play all 99 names",
         "play": "Play",
         "pause": "Pause",
-        "playName": "Play {name}",
+        "playName": "Play from {name}",
         "previous": "Previous name",
         "next": "Next name",
         "nowPlaying": "{n}. {name}",

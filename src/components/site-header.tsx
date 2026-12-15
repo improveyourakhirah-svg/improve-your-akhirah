@@ -35,7 +35,7 @@ export async function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label={dict.nav.label} className="ms-auto hidden lg:block">
+        <nav aria-label={dict.nav.label} className="ms-auto hidden xl:block">
           <ul className="flex items-center">
             {items.map((item) => (
               <li key={item.href}>
@@ -47,7 +47,7 @@ export async function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="ms-auto flex items-center gap-1 lg:ms-2">
+        <div className="ms-auto flex items-center gap-1 xl:ms-2">
           <LanguageSwitcher current={locale} label={dict.a11y.language} className="hidden sm:block" />
           <ThemeToggle toDark={dict.a11y.themeToDark} toLight={dict.a11y.themeToLight} />
           <AccountButton locale={locale} labels={{ login: dict.auth.login, account: dict.auth.account }} />

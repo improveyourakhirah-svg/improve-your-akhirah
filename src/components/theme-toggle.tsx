@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { MoonIcon, SunIcon } from "./icons";
 
 type Theme = "light" | "dark";
@@ -21,6 +22,31 @@ function applyTheme(theme: Theme) {
   } catch {
     // Storage can be unavailable (private mode); the theme still applies for this page view.
   }
+}
+
+function savedTheme(): Theme {
+  try {
+    const t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") return t;
+  } catch {
+    // Storage unavailable: fall back to the system preference.
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+/**
+ * Re-applies the saved theme after client-side navigation. Switching language changes
+ * the root layout's [lang] param, so React re-creates <html> with its default attributes
+ * and the inline head script does not run again. useLayoutEffect runs before paint, so
+ * there is no light flash.
+ */
+export function ThemeRestorer() {
+  const pathname = usePathname();
+  useLayoutEffect(() => {
+    const theme = savedTheme();
+    if (document.documentElement.dataset.theme !== theme) document.documentElement.dataset.theme = theme;
+  }, [pathname]);
+  return null;
 }
 
 /**

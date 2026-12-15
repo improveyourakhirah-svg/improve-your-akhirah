@@ -5,7 +5,8 @@ export const sections = [
   { slug: "search", key: "search", ready: true },
   { slug: "prayer-times", key: "prayerTimes", ready: true },
   { slug: "duas", key: "duas", ready: true },
-  { slug: "tools", key: "tools", ready: true },
+  { slug: "tools/names", key: "names", ready: true },
+  { slug: "tools/zakat", key: "zakat", ready: true },
 ] as const;
 
 /** Sections that exist only as "coming soon" placeholders for now. Remove a slug when its real route ships. */

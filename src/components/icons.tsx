@@ -263,5 +263,6 @@ export const sectionIcons = {
   search: SearchIcon,
   prayerTimes: CompassIcon,
   duas: HandsIcon,
-  tools: GridIcon,
+  names: StarIcon,
+  zakat: CoinsIcon,
 } as const;

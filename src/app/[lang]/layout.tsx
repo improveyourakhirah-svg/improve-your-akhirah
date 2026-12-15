@@ -12,6 +12,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ThemeRestorer } from "@/components/theme-toggle";
 import { isLocale, localeDir, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 
@@ -106,6 +107,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-full flex-col">
+        <ThemeRestorer />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:inset-s-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-gold-300 focus:px-4 focus:py-3 focus:text-brand-900"

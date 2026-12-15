@@ -81,7 +81,7 @@ export function NamesList({
   return (
     <div className={player.mode ? "pb-28" : undefined}>
       {audio && (
-        <div className="mb-6 flex flex-col items-center gap-2">
+        <div className="mb-6 flex flex-col items-center">
           <button
             type="button"
             onClick={() => (player.mode === "all" ? player.toggle() : player.playFrom(player.firstName, "all"))}
@@ -90,7 +90,6 @@ export function NamesList({
             {player.mode === "all" && player.playing ? <PauseIcon className="size-5" /> : <PlayIcon className="size-5" />}
             {player.mode === "all" && player.playing ? audioLabels.pause : audioLabels.playAll}
           </button>
-          <p className="text-xs text-muted">{audio.credit}</p>
         </div>
       )}
 
@@ -144,7 +143,8 @@ export function NamesList({
                     {canPlay && (
                       <button
                         type="button"
-                        onClick={() => (isCurrent && player.mode === "one" ? player.toggle() : player.playFrom(x.n, "one"))}
+                        // Plays the recitation on from this name, following along like "Play all".
+                        onClick={() => (isCurrent && player.mode === "all" ? player.toggle() : player.playFrom(x.n, "all"))}
                         aria-pressed={isCurrent && player.playing}
                         aria-label={fill(audioLabels.playName, { name: x.translit })}
                         title={fill(audioLabels.playName, { name: x.translit })}
@@ -246,7 +246,7 @@ function useNamesPlayer(
       const n = live.current.current ?? firstName;
       const i = playable.indexOf(n);
       const next = playable[Math.min(playable.length - 1, Math.max(0, i + dir))];
-      if (next) playFrom(next, live.current.mode ?? "one");
+      if (next) playFrom(next, live.current.mode ?? "all");
     },
     // playable is derived from names and audio.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -314,8 +314,7 @@ function useNamesPlayer(
     const name = names.find((x) => x.n === current);
     navigator.mediaSession.metadata = new MediaMetadata({
       title: name ? `${name.numberText}. ${name.translit}` : "",
-      artist: audio?.credit ?? "",
-      album: "Improve Your Akhirah",
+      artist: "Improve Your Akhirah",
       artwork: [{ src: "/brand/logo-512.png", sizes: "512x512", type: "image/png" }],
     });
     navigator.mediaSession.setActionHandler("play", () => audioRef.current?.play());
